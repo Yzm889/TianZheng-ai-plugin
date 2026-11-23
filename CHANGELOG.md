@@ -21,12 +21,13 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Added `tests/test_connectivity.py` (6 cases). Suite is now 109 passed /
   76 subtests.
 
-### Known documentation drift (not yet fixed)
+### Changed
 
-- Tool count is 30 stdio / 32 with `T20_HOST_GUI=1`, but README/HANDOFF still say
-  29/31 in several places; README "Tools (21)" lists only 18.
-- Test count is stated as 74/83/103 in different places (actual: 109).
-- README §27 still calls PDF export impossible; §35/HANDOFF §5.2 show it works.
+- Documentation numbers reconciled with reality: tool count 30 stdio /
+  32 with `T20_HOST_GUI=1` (was 29/31 in README & HANDOFF), test count 109 /
+  76 subtests (was a mix of 74/83/103). README "Tools (21)" retitled and marked
+  as a curated subset; README §27 (PDF "impossible") marked SUPERSEDED by §35;
+  stale "PDF needs a .pc3" TODO removed from HANDOFF.
 
 ## [0.10.1] - 2026-11-19
 

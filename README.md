@@ -175,8 +175,8 @@ The only difference is the capability tier:
 
 | Host | Tools | What it can do |
 |---|---|---|
-| stdio only (a chat/API client) | 29 | build walls, doors, axes, rooms, dimensions, plot to PDF |
-| with desktop control, `T20_HOST_GUI=1` | 31 | everything above, plus select-type commands that need real clicks |
+| stdio only (a chat/API client) | 30 | build walls, doors, axes, rooms, dimensions, plot to PDF |
+| with desktop control, `T20_HOST_GUI=1` | 32 | everything above, plus select-type commands that need real clicks |
 
 A GUI host is simply more comfortable to work in: it can answer Tianzheng's own
 dialogs and pick entities on screen instead of asking the user to do it by hand.
@@ -449,7 +449,11 @@ Each call returns the entity delta as proof, e.g. `已执行 MC，TCH_OPENING +1
 
 ---
 
-## Tools (21)
+## Tools (30 stdio / 32 with T20_HOST_GUI=1)
+
+The authoritative, always-current tool list is what the MCP server advertises at
+runtime (call `list_capabilities` / `capability_report`). The hand-written table
+below is a curated subset for humans.
 
 ### Connection & drawings
 | Tool | What it does |
@@ -689,7 +693,7 @@ dsh-t20-arch/
 ├── bin/run.ps1            # finds/builds a Python with pywin32+mcp, runs the server
 ├── python/
 │   └── t20_arch_mcp/
-│       ├── server.py           # MCP entry, 28 tools
+│       ├── server.py           # MCP entry, 30 tools (32 with T20_HOST_GUI=1)
 │       ├── acad_conn.py        # COM attach, STA thread, busy retry, ownership, ARX check
 │       ├── tianzheng_runner.py # stepwise execution, dialog flow, count verification
 │       ├── tianzheng_query.py  # entity walking + canonical type matching
@@ -753,7 +757,9 @@ With two frames present (an A3 plus a newly inserted A2) the older frame's polyl
 counted as plan content, so 套版 reports `plan_inside_zone=false`. Keep one frame per
 drawing: erase the old one before inserting another.
 
-### 27. PDF export cannot work without a plotter configuration
+### 27. [SUPERSEDED — see §35] PDF export "cannot work without a plotter configuration"
+This conclusion was later proven wrong: PDF export works (§35). Kept only as a
+record of the investigation. The original (incorrect) reasoning follows:
 `Plot.PlotToFile` returned False, and after forcing `ActiveLayout.ConfigName =
 "DWG To PDF.pc3"` it returned True while writing no file. `-EXPORTPDF` is unknown in
 AutoCAD 2022 and `EXPORTPDF` opens a 另存为 PDF dialog that completes without producing a

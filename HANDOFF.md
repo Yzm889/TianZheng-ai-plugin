@@ -44,7 +44,7 @@ AutoCAD 窗口，让天正自己执行。
 ```powershell
 $py = "C:\Users\<你>\AppData\Local\Programs\Python\Python313\python.exe"
 cd python
-& $py -m pytest tests -q          # 应输出 74 passed
+& $py -m pytest tests -q          # 应输出 109 passed, 76 subtests
 ```
 
 ### 跑起来
@@ -85,7 +85,7 @@ python/t20_arch_mcp/
 ├── nl_catalog.py        ★ 53 条指令的规格表（改这里就加指令）
 ├── nl_parser.py            自然语言 → 意图解析
 ├── nl_dispatch.py          意图 → 实际调用 + 结果摘要
-├── server.py               MCP 服务入口，29 个工具（开 T20_HOST_GUI=1 后 31 个）
+├── server.py               MCP 服务入口，30 个工具（开 T20_HOST_GUI=1 后 32 个）
 ├── sendinput.py            SendInput 键鼠模拟、焦点管理
 ├── winmsg.py               窗口消息、命令行文本读取
 ├── dialog.py               天正式 #32770 对话框的枚举与按钮点击
@@ -368,7 +368,7 @@ CommandSpec(
 ```powershell
 cd python
 python -m pytest tests -q
-# 74 passed, 74 subtests
+# 109 passed, 76 subtests
 ```
 
 现有测试文件：
@@ -383,6 +383,8 @@ python -m pytest tests -q
   宽度必须标 `width_unverified`
 - `test_plot_export.py` — 选绘图仪的优先级、`PlotToFile` 异步等待、0 字节不算成功
 - `test_gui_select.py` — 能力门控、点选点算法（线段中点/圆周/别用包围盒中心）、视图判定
+- `test_handoff.py` — 交接清单 20 例（kind 解析、句柄挑取、点位、护栏文案）
+- `test_connectivity.py` — `.24` ProgID 与状态工具 ok 判定（不需 CAD）
 
 **测试里有一些"原则守护"用例**，例如：
 ```python
@@ -414,7 +416,7 @@ for bad in ("安装目录", "图库", "搜索"):
 ### 已完成
 
 ```
-53 条指令 · 29 个 MCP 工具（GUI 档 31 个）· 83 passed / 74 subtests
+53 条指令 · 30 个 MCP 工具（GUI 档 32 个）· 109 passed / 76 subtests
 本地领先远端 4 个提交 · 工作区 clean
 ```
 
@@ -565,8 +567,9 @@ https://github.com/Yzm889/TianZheng-ai-plugin
 
 ### 可以继续做的
 
-1. **PDF 导出** —— 需要装一个 `.pc3` 绘图仪配置
-2. **立面/剖面** —— 需要先解决「工程管理」建工程的问题
+1. **立面/剖面** —— 需要先解决「工程管理」建工程的问题
+
+> PDF 导出已完成并实测，见 §5.2 / §10（早先"需要装 .pc3"的结论是误判）。
 
 > F5（内部轴网标注）与门窗宽度区分模板都已完成并实测，见 §10。
 
@@ -577,7 +580,7 @@ https://github.com/Yzm889/TianZheng-ai-plugin
 
 > 写这份文档时的实测状态（2026-11-18）：
 > ```
-> pytest            74 passed, 74 subtests          ✅
+> pytest            109 passed, 76 subtests        ✅
 > server import     OK                              ✅
 > CAD 连接          OK（AutoCAD 2022 + 天正 T20 正在运行）
 > ```
@@ -590,7 +593,7 @@ https://github.com/Yzm889/TianZheng-ai-plugin
 # 1) 确认代码无损坏（不需要 CAD）
 cd C:\Users\19891\Desktop\插件创作\python
 & $py -m pytest tests -q
-# 期望：103 passed, 74 subtests passed
+# 期望：109 passed, 76 subtests passed
 
 # 2) 确认 MCP 服务可导入（不需要 CAD）
 & $py -c "import sys;sys.path.insert(0,'.');import t20_arch_mcp.server;print('OK')"
@@ -605,7 +608,7 @@ cd C:\Users\19891\Desktop\插件创作\python
 # 可用 progid 列表也写在 README 里
 
 # 4) 读这两份文档，比读代码快
-#    README.md                —— 完整能力清单 + 29 条硬核细节
+#    README.md                —— 能力清单 + 编号硬核细节（§1~§35）
 #    docs/插入门窗指南.md      —— 门窗必须人工点选的原因与操作
 ```
 
@@ -652,7 +655,7 @@ handoff_to_gui_host(pending=[
 2. 清单里点位直接打 float 会出现 `1933.3333333` 这种读不下去的数字 →
    统一走 `_fmt()`（1 位小数，整数值不带 `.0`）。
 
-**测试**：`python\tests\test_handoff.py` 20 例，全量 `103 passed, 74 subtests`。
+**测试**：`python\tests\test_handoff.py` 20 例，全量 `109 passed, 76 subtests`。
 
 **2026-11-18 真图实测（`docs\GUI功能验收样式图.dwg`，不靠假数据）**：跑通后抓到三个真问题，
 都已修：
