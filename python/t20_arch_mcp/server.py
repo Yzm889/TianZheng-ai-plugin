@@ -118,7 +118,19 @@ def _dump(payload: Any) -> str:
 )
 def get_active_document() -> str:
     try:
-        return _dump({"ok": True, **acad_conn.get_active_document_info()})
+        info = acad_conn.get_active_document_info()
+        # _describe_active fills fields with None instead of raising when a COM
+        # read fails. Report ok=false in that case: "ok: true" with no version
+        # used to look like a healthy bridge to callers.
+        version = (info.get("application") or {}).get("Version")
+        ok = bool(version) and info.get("document_count") is not None
+        payload = {"ok": ok, **info}
+        if not ok:
+            payload["error"] = (
+                "Connected object did not expose Version/Documents - the COM bridge "
+                "may be attached to a stale or wrong-typed AutoCAD object."
+            )
+        return _dump(payload)
     except Exception as exc:  # noqa: BLE001
         return _dump({"ok": False, "error": str(exc), "error_type": type(exc).__name__})
 
@@ -202,7 +214,8 @@ def close_test_drawing(save: bool = False) -> str:
 )
 def check_tianzheng_loaded() -> str:
     try:
-        return _dump({"ok": True, **acad_conn.check_tianzheng_loaded()})
+        report = acad_conn.check_tianzheng_loaded()
+        return _dump({"ok": bool(report.get("tianzheng_loaded")), **report})
     except Exception as exc:  # noqa: BLE001
         return _dump({"ok": False, "error": str(exc)})
 

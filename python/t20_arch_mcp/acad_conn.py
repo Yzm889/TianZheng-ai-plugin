@@ -35,11 +35,19 @@ except Exception as _exc:  # pragma: no cover - environment guard
 
 # ProgIDs, most specific first.
 PROGIDS = (
+    # On this machine (AutoCAD 2022 / 24.1s) GetActiveObject("AutoCAD.Application")
+    # returns MK_E_UNAVAILABLE (-2147221021) while the versioned ProgID works.
+    # HANDOFF.md likewise tells callers to use "AutoCAD.Application.24", which
+    # used to be absent from this list - so the documented workaround could not
+    # be used by the plugin itself. Keep the generic one first (other installs),
+    # then versioned IDs that are actually registered.
     "AutoCAD.Application",
-    "AutoCAD.Application.25.1",
-    "AutoCAD.Application.25.0",
+    "AutoCAD.Application.24",
     "AutoCAD.Application.24.1",
-    "AutoCAD.Application.24.0",
+    "AutoCAD.Application.25",
+    "AutoCAD.Application.25.1",
+    "AutoCAD.Application.26",
+    "AutoCAD.Application.24.0",  # kept for older installs; invalid on 24.1s
 )
 
 TRUTHY = {"1", "true", "yes", "on"}

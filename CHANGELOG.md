@@ -4,6 +4,30 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **`GetActiveObject` failed on the installed AutoCAD 2022** with
+  `MK_E_UNAVAILABLE (-2147221021)` while the documented versioned ProgID
+  `AutoCAD.Application.24` was missing from `PROGIDS`. Measured on this machine:
+  generic ID + GetActiveObject fails, `.24` + GetActiveObject returns `24.1s`.
+  Added `.24` (plus `.25`/`.26`) after the generic ID; default attach now works.
+- **Status tools reported `ok: true` with no data.** `get_active_document` now
+  derives `ok` from a real `Version`/`document_count`, and
+  `check_tianzheng_loaded` sets `ok` from `tianzheng_loaded`. Live-verified: a
+  bare `acad.exe /Automation` (Tianzheng ARX absent) now returns `ok: false`
+  instead of a false success that led to "unknown command" later.
+- Added `tests/test_connectivity.py` (6 cases). Suite is now 109 passed /
+  76 subtests.
+
+### Known documentation drift (not yet fixed)
+
+- Tool count is 30 stdio / 32 with `T20_HOST_GUI=1`, but README/HANDOFF still say
+  29/31 in several places; README "Tools (21)" lists only 18.
+- Test count is stated as 74/83/103 in different places (actual: 109).
+- README §27 still calls PDF export impossible; §35/HANDOFF §5.2 show it works.
+
 ## [0.10.1] - 2026-11-19
 
 ### Added
