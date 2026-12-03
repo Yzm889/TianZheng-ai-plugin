@@ -55,7 +55,7 @@ Every row below was confirmed by an actual entity-count increase in a live drawi
 | Capability | Why not |
 |---|---|
 | 轴网 `HZZW`（仅“PC2T20”分支时） | 同一命令会走两条分支：`请选择插入点`（可自动）或 `PC2T20 选择需要转化的图元`（要求选取图元，坐标无效）。分支由天正轴网数据状态决定，命令行无法选择 |
-| 改墙厚 `TWallThick` | **Destructive under automation**: driving it with a guessed input sequence erased all four walls (4 → 0). `TDbWall` exposes no width/thickness property over COM, so per-wall thickness cannot be set safely. Walls use Tianzheng's configured default thickness; change it in 天正设置 → 墙体 if needed |
+| 改墙厚 `TWallThick` | **Platform-proven impossible over pure COM** (2026-12-03). Driving it with a guessed input sequence erased all four walls (4 → 0). `TDbWall` exposes no width/thickness property. `ScaleEntity` is uniform, so it changes length and thickness together. `TransformBy` with a non-uniform matrix is refused by AutoCAD itself with **"不能按非统一比例缩放"** (reproduced on a plain `AcDbLine` too, so it is an AutoCAD limit, not a Tianzheng one). Template cloning only reproduces thicknesses that already exist. Change thickness in 天正设置 → 墙体 |
 | 图层管理器 `TCGL` | Pure UI command; creates no entity, so it cannot be verified by count |
 
 ---

@@ -554,6 +554,11 @@ def run_instructions(instructions: list[str], stop_on_error: bool = False) -> st
     description=(
         "READ-ONLY: list Tianzheng objects usable as clone templates (walls, openings, "
         "columns, stairs, rooms) with their handles, layers, bounding boxes and sizes. "
+        "For openings whose bounding box cannot distinguish width from symbol depth, the "
+        "width is now MEASURED automatically by projecting the bbox onto the host wall "
+        "direction, and reported as width_hint with width_hint_source="
+        "'measured_projection' (live-verified on 4/4 openings: 1000/900/1800/1200). "
+        "`opening_width_auto_measured` is how many were resolved that way. "
         "Template cloning lets walls/openings be created without driving the fragile "
         "Tianzheng UI dialogs."
     ),

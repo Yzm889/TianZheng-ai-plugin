@@ -35,6 +35,10 @@ def _opening_width_hint(box: tuple[float, float, float, float] | None):
 
     实测（2026-11-18）：天正门窗的包围盒常常是"宽 × 高"，短边不是墙厚，
     这时不能猜，必须让用户登记，否则会把高度当宽度。
+
+    2026-12-03 更新：短边 > OPENING_THIN_MAX 时不再直接判"必须人工登记"，
+    改由 `_scan_impl` 用 measure 的沿墙投影实测（实测 4/4 全部测准）。
+    这里的 `ambiguous` 只是"bbox 分不清"，调用方仍可退回人工登记。
     """
     if not box:
         return None, "no_bbox"
@@ -59,9 +63,12 @@ def scan_templates(timeout: float = 120.0) -> dict[str, Any]:
 
 def _scan_impl() -> dict[str, Any]:
     from . import opening_library
+    from . import measure
 
     doc = _active_document()
     registered = opening_library.entries(doc_name(doc, None))
+    # 墙体只在真的有"分不清宽度"的门窗时才扫描一次，供投影测量复用。
+    wall_cache: list[dict[str, Any]] | None = None
     groups: dict[str, list[dict[str, Any]]] = {}
     try:
         n = doc.ModelSpace.Count
@@ -87,6 +94,31 @@ def _scan_impl() -> dict[str, Any]:
             entry["size"] = [round(box[2] - box[0], 1), round(box[3] - box[1], 1)]
         if "OPENING" in name:
             hint, source = _opening_width_hint(box)
+            if hint is None and box:
+                # 包围盒是"宽度 × 符号深度"（实测 1000 宽 → 1000×975），
+                # 只看 bbox 分不清哪边是宽。用"投影到宿主墙方向"实测，
+                # 这正是 opening_library 原先要求人工登记宽度的原因。
+                if wall_cache is None:
+                    try:
+                        wall_cache = measure._collect_walls(doc)
+                    except Exception:  # noqa: BLE001
+                        wall_cache = []
+                try:
+                    m = measure._measure_in_doc(doc, handle, None, True, walls=wall_cache)
+                    width = m.get("inferred_width")
+                    if width and m.get("confidence") in ("high", "medium"):
+                        hint = float(width)
+                        source = "measured_projection"
+                        entry["measured"] = {
+                            "width": round(float(width), 1),
+                            "confidence": m.get("confidence"),
+                            "symbol_depth": m.get("symbol_depth"),
+                            "depth_ratio": m.get("depth_ratio"),
+                            "host_wall": (m.get("host_wall") or {}).get("handle"),
+                            "wall_dir": m.get("wall_dir"),
+                        }
+                except Exception as exc:  # noqa: BLE001
+                    entry["measure_error"] = f"{type(exc).__name__}: {exc}"[:160]
             entry["width_hint"] = hint
             entry["width_hint_source"] = source
             for reg in registered:
@@ -101,9 +133,17 @@ def _scan_impl() -> dict[str, Any]:
         "found": {k: len(v) for k, v in groups.items()},
         "templates": groups,
     }
+    auto_measured = [
+        e for items in groups.values() for e in items
+        if e.get("width_hint_source") == "measured_projection"
+    ]
+    result["opening_width_auto_measured"] = len(auto_measured)
     if groups:
         result["hint"] = (
             "拿一个句柄当模板：clone_from_template(handle, targets) 或 clone_walls_batch。"
+            + ("" if not auto_measured else
+               " 门窗宽度已由 bbox 沿墙投影自动量出（width_hint_source=measured_projection），"
+               "不再需要人工登记；如需覆盖可用 register_opening_template。")
         )
     else:
         # Ask the user for the exact component instead of searching install folders.

@@ -114,6 +114,27 @@ class TestNearestWall(unittest.TestCase):
 
 
 # --------------------------------------------------------------------------- #
+# _measure_in_doc：给 template_clone 在 STA worker 内直接调用（避免 _com 死锁）
+# --------------------------------------------------------------------------- #
+class TestMeasureInDoc(unittest.TestCase):
+    def test_accepts_precollected_walls_kwarg(self):
+        import inspect as _inspect
+        params = _inspect.signature(measure._measure_in_doc).parameters
+        self.assertIn("walls", params,
+                      "template_clone must be able to reuse one wall scan")
+
+    def test_missing_handle_raises_acad_error(self):
+        class _Space:
+            Count = 0
+
+        class _Doc:
+            ModelSpace = _Space()
+
+        with self.assertRaises(measure.AcadError):
+            measure._measure_in_doc(_Doc(), "DEAD", walls=[])
+
+
+# --------------------------------------------------------------------------- #
 # COM 读取小工具（mock 实体）
 # --------------------------------------------------------------------------- #
 class _FakeEntity:

@@ -209,6 +209,20 @@ def measure_entity(handle: str, wall_dir: Sequence[float] | None = None,
 def _measure_impl(handle: str, wall_dir: tuple[float, ...] | None,
                   auto_wall: bool) -> dict[str, Any]:
     doc = _active_document()
+    return _measure_in_doc(doc, handle, wall_dir, auto_wall)
+
+
+def _measure_in_doc(doc: Any, handle: str,
+                    wall_dir: tuple[float, ...] | None = None,
+                    auto_wall: bool = True,
+                    walls: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    """在**已持有 doc 的工作线程内**直接测量，不再二次进 _com 队列。
+
+    为什么要拆出这一层：`_com` 把调用排到唯一的 STA worker 上。如果
+    `template_clone._scan_impl`（本身已在 worker 里）再调 `measure_entity`
+    就会自己等自己，直接死锁。批量扫描时还必须复用同一份 walls，否则每个
+    门窗都要重扫一遍模型空间。
+    """
     ent = _entity_by_handle(doc, handle)
     if ent is None:
         raise AcadError(f"handle {handle} not found in ModelSpace")
@@ -228,8 +242,8 @@ def _measure_impl(handle: str, wall_dir: tuple[float, ...] | None,
     if direction and wall_dir:
         result["wall_dir_source"] = "given"
     elif auto_wall:
-        walls = _collect_walls(doc)
-        host, dist = nearest_wall(box, walls)
+        wall_list = walls if walls is not None else _collect_walls(doc)
+        host, dist = nearest_wall(box, wall_list)
         if host:
             result["host_wall"] = {
                 "handle": host.get("handle"),
@@ -239,7 +253,7 @@ def _measure_impl(handle: str, wall_dir: tuple[float, ...] | None,
             direction = wall_direction_from_record(host)
             if direction:
                 result["wall_dir_source"] = "auto_nearest_wall"
-        if not walls:
+        if not wall_list:
             result["notes_auto"] = ["no TDbWall found in ModelSpace to derive a direction"]
     else:
         result["wall_dir_source"] = "none"

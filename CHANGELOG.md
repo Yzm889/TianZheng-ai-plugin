@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.11.0] - 2026-12-03
 
 ### Fixed
 
@@ -53,11 +53,35 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- **`scan_templates` now measures opening widths automatically.** When a Tianzheng
+  opening's bounding box cannot separate width from symbol depth, the width is
+  measured by projecting the bbox onto the host wall direction (nearest
+  `TDbWall`) and reported as `width_hint` with
+  `width_hint_source="measured_projection"`. Live-verified on
+  AutoCAD 2022 + T30: 4/4 openings resolved at high confidence
+  (1000, 900, 1800, 1200 — including a vertical wall where the raw bbox is
+  1170×1200). `opening_width_auto_measured` reports the count, and
+  `register_opening_template` is now an optional override rather than a
+  requirement. `measure._measure_in_doc` was factored out so the scan can call it
+  on the existing STA worker instead of re-entering `_com` (which would
+  deadlock) and can reuse one wall scan for every opening.
+
 - Documentation numbers reconciled with reality: tool count 30 stdio /
   32 with `T20_HOST_GUI=1` (was 29/31 in README & HANDOFF), test count 109 /
   76 subtests (was a mix of 74/83/103). README "Tools (21)" retitled and marked
   as a curated subset; README §27 (PDF "impossible") marked SUPERSEDED by §35;
   stale "PDF needs a .pc3" TODO removed from HANDOFF.
+
+### Fixed (documentation)
+
+- **改墙厚 is now documented as platform-impossible, not merely "difficult".**
+  Live probes on AutoCAD 2022 + T30 closed the last three COM avenues:
+  `ScaleEntity` is uniform (changes length and thickness together);
+  `TransformBy` with a non-uniform matrix is refused by AutoCAD itself with
+  **"不能按非统一比例缩放"** — reproduced on a plain `AcDbLine`, so it is an
+  AutoCAD limitation rather than a Tianzheng one; and template cloning only
+  reproduces thicknesses that already exist in the drawing. `未实现功能.md` §1
+  now records this so the feature is never attempted again.
 
 ## [0.10.1] - 2026-11-19
 

@@ -416,7 +416,12 @@ for bad in ("安装目录", "图库", "搜索"):
 ### 已完成
 
 ```
-53 条指令 · 33 个 MCP 工具（GUI 档 35 个）· 132 passed / 80 subtests
+53 条指令 · 33 个 MCP 工具（GUI 档 35 个）· 134 passed / 80 subtests
+
+> **版本号债务（2026-12-03 记录）**：三个版本号各自独立、并不一致 ——
+> `package.json`（npm `dsh-t20-arch`）0.11.0、`pyproject.toml`（PyPI
+> `t20-arch-mcp`）0.2.0、`__init__.__version__` 0.11.0。本次只提升产品线
+> （npm + 运行时）到 0.11.0，没有擅自合并 PyPI 那条版本轴；要统一需单独决策。
 本地领先远端 4 个提交 · 工作区 clean
 ```
 
