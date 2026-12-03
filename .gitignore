@@ -47,3 +47,6 @@ desktop.ini
 
 # market screenshots must be committed
 !assets/
+
+# 真机验证临时产物（脚本 + 图纸副本），不纳入版本库
+_live_test/

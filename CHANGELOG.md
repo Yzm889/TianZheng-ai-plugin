@@ -21,6 +21,36 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Added `tests/test_connectivity.py` (6 cases). Suite is now 109 passed /
   76 subtests.
 
+### Added
+
+- **Ported the reference implementation's introspection and exploded-geometry
+  checks to pure COM** (no .NET DLL, so no AutoCAD/Tianzheng version lock):
+  - `inspect_entity` — deep-inspect one handle: native RX class (`ObjectName`),
+    layer/colour/linetype/lineweight/visible, 3D bbox, XData probed across the
+    usual Tianzheng app names, extension-dictionary presence, and block name +
+    entity count for block references. Values COM cannot read (managed
+    properties, persistent reactor list, native width/height) are listed in
+    `unavailable` instead of being guessed.
+  - `list_block_entities` — entities inside a block definition with their
+    handles and native classes, so Tianzheng objects nested in a block are
+    reachable; accepts a block-reference handle or a block name.
+  - `measure_entity` — measures real size by **projecting the bounding box onto
+    the host wall direction** (extent along wall = width, across = symbol depth).
+    Completely read-only: it creates, deletes and modifies nothing. The host wall
+    is found automatically (nearest `TDbWall`); `wall_dir` overrides it.
+    Live-verified on AutoCAD 2022 + T30 (`Drawing31`) for all four TDbOpening:
+    1000/975, 900/877.5, 1800/1755 and 1200/1170 all recover their true width at
+    high confidence, including the vertical-wall one (1200, not 1170).
+    Why not explode: AutoCAD's COM API exposes **no** `Explode` method — probed
+    `TDbOpening`, `TDbWall`, `AcDbBlockReference` and `AcDbPolyline`, all false —
+    so the reference implementation's exploded-geometry check is not portable to
+    pure COM and was abandoned after the live probe.
+- `tests/test_inspect_measure.py` (23 cases, no AutoCAD / pywin32 needed):
+  width inference, confidence ranking, disagreement and fallback reporting,
+  XData `[null, null]` handling, and error paths of the three new tools.
+  Suite is now 132 passed / 80 subtests; tools are 33 stdio / 35 with
+  `T20_HOST_GUI=1`.
+
 ### Changed
 
 - Documentation numbers reconciled with reality: tool count 30 stdio /

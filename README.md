@@ -449,7 +449,7 @@ Each call returns the entity delta as proof, e.g. `已执行 MC，TCH_OPENING +1
 
 ---
 
-## Tools (30 stdio / 32 with T20_HOST_GUI=1)
+## Tools (33 stdio / 35 with T20_HOST_GUI=1)
 
 The authoritative, always-current tool list is what the MCP server advertises at
 runtime (call `list_capabilities` / `capability_report`). The hand-written table
@@ -481,8 +481,32 @@ below is a curated subset for humans.
 | Tool | What it does |
 |---|---|
 | `get_entity_count` / `list_tianzheng_entities` / `entity_type_histogram` | Inspect ModelSpace |
+| `inspect_entity` | Deep-inspect ONE handle: native RX class, layer/colour/linetype, 3D bbox, XData probe per app name, extension-dictionary presence, block name + entity count. Reports what COM cannot read in `unavailable`. |
+| `list_block_entities` | Entities inside a block definition, with nested Tianzheng handles. Takes a block-reference handle (name resolved) or a block name. `truncated` says whether the limit cut it. |
+| `measure_entity` | **Read-only** real-size measurement: projects the bounding box onto the host wall direction (along = width, across = symbol depth). Host wall auto-detected (nearest `TDbWall`); `wall_dir` overrides. Nothing is created or deleted. Live-verified on all four TDbOpening in `Drawing31` (1000/900/1800/1200 recovered exactly). |
 | `draw_line` / `draw_circle` / `add_text` | Native COM drawing |
 | `save_drawing` / `zoom_extents` | Document control |
+
+> **Why `measure_entity` exists** — a Tianzheng opening's width cannot be read over
+> COM: `GetXData` returns `[null, null]`, `Width` is not exposed, and the bounding
+> box is *width × symbol depth* (a 1000-wide window measures 1000×975), so bbox
+> alone cannot tell width from depth. The fix is to **project the bbox onto the
+> host wall direction** — extent along the wall is the real width, extent across is
+> the symbol depth. Measured live on AutoCAD 2022 + T30 (`Drawing31`):
+>
+> | handle | along wall | across wall | ratio | recovered width |
+> |---|---|---|---|---|
+> | 4C4 | 1000 | 975 | 0.975 | **1000** |
+> | 4C5 | 900 | 877.5 | 0.975 | **900** |
+> | 4C6 | 1800 | 1755 | 0.975 | **1800** |
+> | 4C7 (vertical wall) | 1200 | 1170 | 0.975 | **1200** |
+>
+> Depth is always 0.975× the width, and projection recovers the width exactly,
+> including for a vertical wall. The host wall is found automatically (nearest
+> `TDbWall`); `wall_dir` overrides it. **The tool never creates or deletes
+> anything** — AutoCAD's COM API has no `Explode` method (verified: `TDbOpening`,
+> `TDbWall`, `AcDbBlockReference`, `AcDbPolyline` all lack it), so an
+> explode-based measurement is not possible over pure COM.
 
 ---
 

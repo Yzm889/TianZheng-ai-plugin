@@ -13,8 +13,9 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from . import (acad_conn, env_check, gui_select, handoff, native_tools,
-               nl_dispatch, opening_library, plot_export, scene_build,
-               template_clone, tianzheng_query, tianzheng_runner)
+               inspect_deep, measure, nl_dispatch, opening_library,
+               plot_export, scene_build, template_clone, tianzheng_query,
+               tianzheng_runner)
 from .tianzheng_query import KNOWN_TCH_TYPES
 
 SERVER_NAME = "t20_arch"
@@ -385,6 +386,77 @@ def entity_type_histogram() -> str:
         return _dump({"ok": True, **tianzheng_query.entity_type_histogram()})
     except Exception as exc:  # noqa: BLE001
         return _dump({"ok": False, "error": str(exc)})
+
+
+@mcp.tool(
+    name="inspect_entity",
+    description=(
+        "Deep-inspect ONE entity by handle: native RX class (ObjectName), layer, colour, "
+        "linetype, lineweight, visibility, 3D bounding box, XData probe across the usual "
+        "Tianzheng app names, extension-dictionary presence, and block name / entity count "
+        "when the handle is a block reference. "
+        "Use this before editing an unknown object, or to find out which block a Tianzheng "
+        "wall/opening lives in. "
+        "HONEST LIMITS (also returned in `unavailable`): managed properties, the persistent "
+        "reactor LIST and Tianzheng native parameters (width/height) cannot be read over "
+        "COM. `xdata_hits` is the authoritative list of app names that actually stored "
+        "something - an entry with ok=false means nothing was there, not that the read failed."
+    ),
+)
+def inspect_entity(handle: str, xdata_apps: list[str] | None = None) -> str:
+    try:
+        apps = tuple(xdata_apps) if xdata_apps else None
+        return _dump(inspect_deep.inspect_entity(handle, apps))
+    except Exception as exc:  # noqa: BLE001
+        return _dump({"ok": False, "error": str(exc),
+                      "error_type": type(exc).__name__, "handle": handle})
+
+
+@mcp.tool(
+    name="list_block_entities",
+    description=(
+        "List the entities INSIDE a block definition, including nested Tianzheng objects "
+        "with their handles and native classes. Give either a block-reference `handle` "
+        "(the block name is resolved for you) or `block_name` directly. "
+        "Use this when Tianzheng objects are nested in a block and the model-space scan "
+        "sees only the block reference. `truncated` tells you whether `limit` cut the list."
+    ),
+)
+def list_block_entities(handle: str | None = None, block_name: str | None = None,
+                        limit: int = 200) -> str:
+    try:
+        return _dump(inspect_deep.list_block_entities(handle, block_name, limit))
+    except Exception as exc:  # noqa: BLE001
+        return _dump({"ok": False, "error": str(exc),
+                      "error_type": type(exc).__name__})
+
+
+@mcp.tool(
+    name="measure_entity",
+    description=(
+        "Measure an entity's REAL size by projecting its bounding box onto the host wall "
+        "direction: extent along the wall = width, extent across = symbol depth. "
+        "COMPLETELY READ-ONLY - it creates, deletes and modifies nothing. "
+        "This exists because a Tianzheng opening's width cannot be read over COM: GetXData "
+        "returns [null, null], Width is not exposed, and the bounding box is 'width x "
+        "symbol depth' (a 1000-wide window measures 1000x975), so bbox alone cannot tell "
+        "width from depth. MEASURED on AutoCAD 2022 + T30 (Drawing31): four openings gave "
+        "1000/975, 900/877.5, 1800/1755 and 1200/1170 - depth is always 0.975x the width, "
+        "and projecting onto the host wall recovers the width exactly, including for a "
+        "vertical wall. "
+        "The host wall is found automatically (nearest TDbWall); pass `wall_dir` = [dx, dy] "
+        "to override. Without a usable direction the answer falls back to the bbox long "
+        "edge at low confidence and says so in `notes`. "
+        "NOTE: AutoCAD's COM API has NO Explode method (verified: TDbOpening, TDbWall, "
+        "AcDbBlockReference and AcDbPolyline all lack it), so this tool does not explode."
+    ),
+)
+def measure_entity(handle: str, wall_dir: list[float] | None = None) -> str:
+    try:
+        return _dump(measure.measure_entity(handle, wall_dir))
+    except Exception as exc:  # noqa: BLE001
+        return _dump({"ok": False, "error": str(exc),
+                      "error_type": type(exc).__name__, "handle": handle})
 
 
 # --------------------------------------------------------------------------- #
