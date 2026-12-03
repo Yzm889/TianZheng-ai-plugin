@@ -13,7 +13,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from . import (acad_conn, env_check, gui_select, handoff, native_tools,
-               inspect_deep, measure, nl_dispatch, opening_library,
+               inspect_deep, layers, measure, nl_dispatch, opening_library,
                plot_export, scene_build, template_clone, tianzheng_query,
                tianzheng_runner)
 from .tianzheng_query import KNOWN_TCH_TYPES
@@ -457,6 +457,69 @@ def measure_entity(handle: str, wall_dir: list[float] | None = None) -> str:
     except Exception as exc:  # noqa: BLE001
         return _dump({"ok": False, "error": str(exc),
                       "error_type": type(exc).__name__, "handle": handle})
+
+
+@mcp.tool(
+    name="list_layers",
+    description=(
+        "READ-ONLY: list every layer with its colour (ACI), linetype, lineweight "
+        "(both the AutoCAD enum and mm), on/off, frozen, locked and plottable state, "
+        "plus the linetypes loaded in this drawing. "
+        "Use it before drawing when a project has a custom layer standard, or to check "
+        "which layers Tianzheng commands already put their objects on (walls land on "
+        "WALL, windows on WINDOW, axes on DOTE - that is the correct Tianzheng standard, "
+        "do not move those objects afterwards)."
+    ),
+)
+def list_layers() -> str:
+    try:
+        return _dump(layers.list_layers())
+    except Exception as exc:  # noqa: BLE001
+        return _dump({"ok": False, "error": str(exc), "error_type": type(exc).__name__})
+
+
+@mcp.tool(
+    name="ensure_layers",
+    description=(
+        "Create missing layers and (optionally) correct existing layer styles, BEFORE "
+        "drawing - this is how a custom layer standard gets applied up front instead of "
+        "re-assigning layers afterwards. "
+        "spec is an object {name: {color, linetype, lineweight}} or an array of "
+        "{name, color, ...}. Colour accepts ACI 1-255 or a name (red/黄/cyan...), "
+        "lineweight accepts mm (0.35) or the AutoCAD enum (35). Linetype must already be "
+        "loadable: missing linetypes are loaded automatically from Tianzheng's "
+        "<install>\\SYS\\ACAD.LIN (override with T20_LIN_FILE), so 'DOTE' works on a "
+        "fresh drawing; `linetypes_loaded` reports what was pulled in. "
+        "Everything is validated first, then applied, then read back; the result reports "
+        "created / updated / unchanged / errors / verify_failures separately. "
+        "NOTE: this does not rename Tianzheng's own layers - to use a custom naming "
+        "standard with Tianzheng objects, change the mapping in Tianzheng's layer manager "
+        "(TCGL) before drawing."
+    ),
+)
+def ensure_layers(spec: str, fix_style: bool = True) -> str:
+    try:
+        return _dump(layers.ensure_layers(json.loads(spec), fix_style=bool(fix_style)))
+    except Exception as exc:  # noqa: BLE001
+        return _dump({"ok": False, "error": str(exc), "error_type": type(exc).__name__})
+
+
+@mcp.tool(
+    name="set_entity_layer",
+    description=(
+        "Move the given entity handles onto one layer, with read-back verification. "
+        "Use it for NATIVE entities you created (text, leaders, extra annotation). "
+        "WARNING: Tianzheng components (TDbWall/TDbOpening/TDbSpace...) should normally "
+        "stay on their Tianzheng layers - Tianzheng's layer manager, display control and "
+        "statistics depend on those names. The result lists a warning for every Tianzheng "
+        "object it moved. auto_create=true will create the target layer if it is missing."
+    ),
+)
+def set_entity_layer(handles: list[str], layer: str, auto_create: bool = False) -> str:
+    try:
+        return _dump(layers.set_entity_layer(handles, layer, bool(auto_create)))
+    except Exception as exc:  # noqa: BLE001
+        return _dump({"ok": False, "error": str(exc), "error_type": type(exc).__name__})
 
 
 # --------------------------------------------------------------------------- #

@@ -85,7 +85,7 @@ python/t20_arch_mcp/
 ├── nl_catalog.py        ★ 53 条指令的规格表（改这里就加指令）
 ├── nl_parser.py            自然语言 → 意图解析
 ├── nl_dispatch.py          意图 → 实际调用 + 结果摘要
-├── server.py               MCP 服务入口，33 个工具（开 T20_HOST_GUI=1 后 35 个）
+├── server.py               MCP 服务入口，36 个工具（开 T20_HOST_GUI=1 后 38 个）
 ├── sendinput.py            SendInput 键鼠模拟、焦点管理
 ├── winmsg.py               窗口消息、命令行文本读取
 ├── dialog.py               天正式 #32770 对话框的枚举与按钮点击
@@ -416,7 +416,7 @@ for bad in ("安装目录", "图库", "搜索"):
 ### 已完成
 
 ```
-53 条指令 · 33 个 MCP 工具（GUI 档 35 个）· 134 passed / 80 subtests
+53 条指令 · 36 个 MCP 工具（GUI 档 38 个）· 163 passed / 80 subtests
 
 > **版本号债务（2026-12-03 记录）**：三个版本号各自独立、并不一致 ——
 > `package.json`（npm `dsh-t20-arch`）0.11.0、`pyproject.toml`（PyPI

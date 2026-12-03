@@ -487,6 +487,27 @@ below is a curated subset for humans.
 | `draw_line` / `draw_circle` / `add_text` | Native COM drawing |
 | `save_drawing` / `zoom_extents` | Document control |
 
+### Layers
+| Tool | What it does |
+|---|---|
+| `list_layers` | READ-ONLY: every layer with colour (ACI), linetype, lineweight (enum + mm), on/frozen/locked/plottable, plus the linetypes loaded in this drawing |
+| `ensure_layers` | Create missing layers and correct existing styles **before drawing**, so a custom layer standard is applied up front. Validates everything first, then applies, then reads back (`created` / `updated` / `unchanged` / `errors` / `verify_failures`). Missing linetypes are **loaded automatically** from Tianzheng's `<install>\SYS\ACAD.LIN` (override with `T20_LIN_FILE`), so `DOTE` works on a fresh drawing |
+| `set_entity_layer` | Move handles onto one layer with read-back verification. Meant for **native** entities; the result warns for every Tianzheng object moved (Tianzheng's layer manager / display / statistics depend on its own layer names) |
+
+> **Layers: what Tianzheng already does for you.** Tianzheng commands place objects
+> on Tianzheng's own standard layers — walls on `WALL`, openings on `WINDOW`, axes on
+> `DOTE`, dimensions on `DIM_*` — out of a template that ships **79 layers**. That is
+> the correct standard, so there is nothing to fix afterwards; do not move those
+> objects. `ensure_layers` exists for the two cases Tianzheng does not cover: a
+> company-specific layer standard you want applied before drawing, and layers for the
+> native entities this plugin draws itself. To use custom **names** with Tianzheng
+> objects, change the mapping in Tianzheng's layer manager (`TCGL`) first.
+>
+> COM gotcha, measured: layer **name** is `Name`, **colour is lowercase `color`**
+> (`Color` raises), while **linetype/lineweight are uppercase** `Linetype` /
+> `Lineweight`. Lineweight is the AutoCAD enum (`0.35 mm` = `35`). `ensure_layers`
+> accepts mm or the enum and normalises.
+
 > **Why `measure_entity` exists** — a Tianzheng opening's width cannot be read over
 > COM: `GetXData` returns `[null, null]`, `Width` is not exposed, and the bounding
 > box is *width × symbol depth* (a 1000-wide window measures 1000×975), so bbox

@@ -23,6 +23,28 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- **Layer management tools** (3 new MCP tools, 33 → 36 stdio / 35 → 38 with GUI):
+  - `list_layers` — every layer with colour, linetype, lineweight (enum + mm) and
+    on/frozen/locked/plottable state, plus the linetypes loaded in the drawing.
+  - `ensure_layers` — create missing layers and correct existing styles **before
+    drawing**, so a custom standard is applied up front instead of re-assigning
+    afterwards. Validates first, applies, then reads back. Missing linetypes are
+    loaded automatically from Tianzheng's `<install>\SYS\ACAD.LIN`
+    (`T20_LIN_FILE` overrides), so `DOTE` works on a fresh ACAD.DWT drawing.
+  - `set_entity_layer` — move handles onto a layer with read-back verification;
+    warns for every Tianzheng component moved, because Tianzheng's layer manager,
+    display control and statistics depend on its own layer names.
+  - Measured pywin32 quirk encoded here: layer **name is `Name`**, **colour is
+    lowercase `color`** (`Color` raises `AttributeError`), while **linetype and
+    lineweight are uppercase** `Linetype` / `Lineweight`. Lineweight is the
+    AutoCAD enum (0.35 mm = 35).
+  - Live-verified on AutoCAD 2022 + T30: created 6 standard layers on a fresh
+    drawing (colours 7/4/4/7/3/1, lineweights 0.35/0.18/0.18/0.18/0.15/0.15,
+    `A-AXIS` on `DOTE` auto-loaded), a second call was idempotent
+    (`created=[] updated=[] unchanged=6`), and `set_entity_layer` moved an
+    `AcDbLine` from `A-AXIS` to `A-WALL` with read-back.
+  - `tests/test_layers_mcp.py` (29 cases, no AutoCAD needed).
+
 - **Ported the reference implementation's introspection and exploded-geometry
   checks to pure COM** (no .NET DLL, so no AutoCAD/Tianzheng version lock):
   - `inspect_entity` — deep-inspect one handle: native RX class (`ObjectName`),
