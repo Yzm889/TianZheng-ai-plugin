@@ -123,15 +123,50 @@ def click_button(hwnd: int) -> bool:
     return bool(user32.SendMessageW(wintypes.HWND(hwnd), BM_CLICK, 0, 0))
 
 
-def find_button(dlg_hwnd: int, text: str) -> dict[str, Any] | None:
-    """Find a visible button whose caption contains `text` (case-insensitive)."""
-    wanted = (text or "").strip().lower()
+def _norm_caption(value: Any) -> str:
+    """去掉全部空白（含全角空格）后比较。
+
+    MEASURED 2026-12-03: Tianzheng's 门窗参数 dialog captions its buttons
+    "确  定" / "取  消" with TWO internal spaces, so the old
+    `.strip()`-only match never found them and every MC call failed with
+    "对话框没有关闭（确定未生效）".
+    """
+    return "".join(str(value or "").split()).lower()
+
+
+def find_button(dlg_hwnd: int, text: str,
+                include_hidden: bool = True) -> dict[str, Any] | None:
+    """Find a button whose caption contains `text`, ignoring ALL whitespace.
+
+    可见的优先；天正门窗对话框的「确  定」实测 `IsWindowVisible` 为 False，
+    所以 include_hidden=True 时接受隐藏但 enabled 的按钮（WM_COMMAND 仍能点它）。
+    """
+    wanted = _norm_caption(text)
+    hidden: dict[str, Any] | None = None
     for ctrl in child_controls(dlg_hwnd):
-        if ctrl["class"] != "Button" or not ctrl["visible"]:
+        if ctrl["class"] != "Button":
             continue
-        if wanted and wanted in (ctrl["text"] or "").strip().lower():
+        if not wanted or wanted not in _norm_caption(ctrl["text"]):
+            continue
+        if ctrl["visible"]:
             return ctrl
-    return None
+        if include_hidden and hidden is None and ctrl.get("enabled"):
+            hidden = ctrl
+    return hidden
+
+
+def find_button_by_id(dlg_hwnd: int, ctrl_id: int,
+                      include_hidden: bool = True) -> dict[str, Any] | None:
+    """Find a button by Win32 control id (1 = IDOK, 2 = IDCANCEL); hidden allowed."""
+    hidden: dict[str, Any] | None = None
+    for ctrl in child_controls(dlg_hwnd):
+        if ctrl["class"] != "Button" or ctrl.get("id") != ctrl_id:
+            continue
+        if ctrl["visible"]:
+            return ctrl
+        if include_hidden and hidden is None and ctrl.get("enabled"):
+            hidden = ctrl
+    return hidden
 
 
 def click_button_text(dlg_hwnd: int, text: str) -> bool:
@@ -169,12 +204,38 @@ def click_button_text_real(
     (which also requires the dialog to be in the foreground).
     """
     ctrl = find_button(dlg_hwnd, text)
+    # 文本匹配失败时退回 Win32 标准控件 id：确定=IDOK(1)、取消=IDCANCEL(2)
+    fallback_id = {"确定": 1, "是": 6, "取消": 2, "否": 7}.get(
+        _norm_caption(text), None)
+    if not ctrl and fallback_id is not None:
+        ctrl = find_button_by_id(dlg_hwnd, fallback_id)
     if not ctrl:
+        # 连按钮对象都拿不到，仍可直接给对话框发 IDOK/IDCANCEL
+        if fallback_id is not None:
+            sent = send_command(dlg_hwnd, fallback_id)
+            closed = _wait_closed(dlg_hwnd, wait if verify_dialog_closes else 0.0)
+            if closed or not verify_dialog_closes:
+                return {"clicked": True, "method": "wm_command_by_id",
+                        "control_id": fallback_id, "sent": sent,
+                        "dialog_closed": closed}
         return {"clicked": False, "reason": f"找不到按钮 {text!r}"}
+
+    # 优先 WM_COMMAND：不需要按钮可见、不需要前台，也不会移动鼠标
+    try:
+        sent = send_command(dlg_hwnd, int(ctrl["id"]))
+    except Exception:  # noqa: BLE001
+        sent = False
+    if verify_dialog_closes:
+        closed = _wait_closed(dlg_hwnd, wait)
+        if closed:
+            return {"clicked": True, "button": ctrl["text"] or text,
+                    "method": "wm_command", "control_id": ctrl["id"],
+                    "sent": sent, "dialog_closed": True}
 
     center = window_center(ctrl["hwnd"])
     if not center:
-        return {"clicked": False, "reason": "按钮没有可见矩形"}
+        return {"clicked": False, "reason": "按钮没有可见矩形",
+                "wm_command_sent": sent, "dialog_closed": False}
 
     from . import sendinput  # local import: avoids a cycle at module load
 
@@ -196,6 +257,17 @@ def dialog_visible(hwnd: int) -> bool:
         return bool(user32.IsWindowVisible(wintypes.HWND(hwnd)))
     except Exception:
         return False
+
+
+def _wait_closed(hwnd: int, timeout: float = 1.5, poll: float = 0.2) -> bool:
+    """等对话框消失；timeout<=0 时只查一次。"""
+    deadline = time.time() + max(0.0, float(timeout))
+    while True:
+        if not dialog_visible(hwnd):
+            return True
+        if time.time() >= deadline:
+            return False
+        time.sleep(poll)
 
 
 def send_command(hwnd: int, ctrl_id: int) -> bool:
@@ -261,5 +333,3 @@ def fill_and_accept(
             time.sleep(0.4)
             report["closed"] = find_dialog(pid, title_contains) is None
     return report
-
-

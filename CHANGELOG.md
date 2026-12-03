@@ -8,6 +8,19 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
+- **Every `MC` (door/window) call failed with "对话框没有关闭（确定未生效）".**
+  Tianzheng's 门窗参数 dialog captions its buttons `"确  定"` / `"取  消"` with
+  TWO internal spaces, and `IsWindowVisible` reports them as hidden, while the
+  matcher stripped only leading/trailing whitespace and required visibility — so
+  no button was ever found. `dialog.find_button` now normalises ALL whitespace
+  (including full-width spaces) and accepts hidden-but-enabled buttons;
+  `find_button_by_id` resolves by Win32 id (IDOK=1 / IDCANCEL=2) as a fallback;
+  `click_button_text_real` now tries `WM_COMMAND` first (works on hidden
+  buttons, needs neither focus nor a mouse) and only falls back to a real
+  SendInput click, reporting which method succeeded. `_wait_closed` polls the
+  dialog instead of trusting `SendMessage`'s return value, which is 0 on
+  success. `tests/test_dialog_match.py` (12 cases).
+
 - **`GetActiveObject` failed on the installed AutoCAD 2022** with
   `MK_E_UNAVAILABLE (-2147221021)` while the documented versioned ProgID
   `AutoCAD.Application.24` was missing from `PROGIDS`. Measured on this machine:
