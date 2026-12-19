@@ -1,0 +1,134 @@
+{
+  "ok": true,
+  "attempted_count": 6,
+  "created_count": 6,
+  "failed_count": 0,
+  "partial": false,
+  "axes": [
+    {
+      "index": 0,
+      "kind": "vertical",
+      "offset": 0.0,
+      "ok": true,
+      "handle": "E7",
+      "layer": "DOTE",
+      "start": [
+        0.0,
+        0.0
+      ],
+      "end": [
+        0.0,
+        15000.0
+      ]
+    },
+    {
+      "index": 1,
+      "kind": "vertical",
+      "offset": 12000.0,
+      "ok": true,
+      "handle": "E8",
+      "layer": "DOTE",
+      "start": [
+        12000.0,
+        0.0
+      ],
+      "end": [
+        12000.0,
+        15000.0
+      ]
+    },
+    {
+      "index": 2,
+      "kind": "vertical",
+      "offset": 24000.0,
+      "ok": true,
+      "handle": "E9",
+      "layer": "DOTE",
+      "start": [
+        24000.0,
+        0.0
+      ],
+      "end": [
+        24000.0,
+        15000.0
+      ]
+    },
+    {
+      "index": 3,
+      "kind": "horizontal",
+      "offset": 0.0,
+      "ok": true,
+      "handle": "EA",
+      "layer": "DOTE",
+      "start": [
+        0.0,
+        0.0
+      ],
+      "end": [
+        24000.0,
+        0.0
+      ]
+    },
+    {
+      "index": 4,
+      "kind": "horizontal",
+      "offset": 9000.0,
+      "ok": true,
+      "handle": "EB",
+      "layer": "DOTE",
+      "start": [
+        0.0,
+        9000.0
+      ],
+      "end": [
+        24000.0,
+        9000.0
+      ]
+    },
+    {
+      "index": 5,
+      "kind": "horizontal",
+      "offset": 15000.0,
+      "ok": true,
+      "handle": "EC",
+      "layer": "DOTE",
+      "start": [
+        0.0,
+        15000.0
+      ],
+      "end": [
+        24000.0,
+        15000.0
+      ]
+    }
+  ],
+  "errors": [],
+  "layer": "DOTE",
+  "layer_created": false,
+  "regen_ok": true,
+  "dote_lines_before": 0,
+  "dote_lines_after": 6,
+  "dote_lines_delta": 6,
+  "document": "okuse_trial_01.dwg",
+  "geometry": {
+    "bounds": [
+      0.0,
+      0.0,
+      24000.0,
+      15000.0
+    ],
+    "x_offsets": [
+      0.0,
+      12000.0,
+      24000.0
+    ],
+    "y_offsets": [
+      0.0,
+      9000.0,
+      15000.0
+    ],
+    "axis_count": 6
+  },
+  "annotations": [],
+  "annotation_requested": false
+}

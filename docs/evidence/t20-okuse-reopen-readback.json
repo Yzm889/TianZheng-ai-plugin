@@ -1,0 +1,15 @@
+{
+  "name": "t20-okuse-gui-final.dwg",
+  "counts": {
+    "AcDbLine": 6,
+    "TDbAxisLabelSet": 2,
+    "TDbDimension2": 8
+  },
+  "layers": {
+    "DOTE": 6,
+    "AXIS": 10
+  },
+  "read_only_reopen": true,
+  "evidence_file": "docs/evidence/t20-okuse-gui-final.dwg",
+  "sha256": "fe477c25cd083f573ae7e0a4f8b5bc85bde9d35e26fc6fe26c993743c0022d66"
+}

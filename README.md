@@ -25,7 +25,7 @@ So this plugin is not "a wall drawer". It is a **reliable bridge that delivers a
 ---
 
 
-> **改墙厚、复制后开洞、车位编号、轴网标注有了新的兼容性信息（2026-12-18／20）。** 下方“Verified capabilities”是旧环境的历史实测。本机分别在实际运行的 **T20天正建筑软件 V10.0 + AutoCAD 2022** 与 **T30天正建筑软件 V1.0公测版 + AutoCAD 2022** 上，直接调用仓库 Python 函数并经 pywin32/COM 实测了四条路径：直墙宽度读写与撤销；原生门复制后的 `Width` 刷新及墙体 `HoleArea` 变化；轴网创建与兼容标注回退；车位新建与编号。T30 还验证了门窗刷新后的保存、关闭与重开。**贡献者的 T30-Arch V1.0 Build241231 + AutoCAD 2024 仍是独立证据；本机两套环境均未跑 MCP 协议层端到端。** 轴网回退产生的是独立图层的普通 AutoCAD 标注，不是天正原生尺寸对象；在 T20 及本机 T30 公测版上，原生 `TAxisDim2p` 对自建 `DOTE` 直线均未通过。详见[兼容性更新](#兼容性更新2026-12-18社区反馈)、[T30 实测结果](#本机实测t30-v100-公测版--autocad-2022)、[T20 实测结果](#本机实测t20-v100--autocad-2022)、[T30 报告](docs/实测报告-T30V1.0公测-AutoCAD2022.md)与 [T20 报告](docs/实测报告-T20V10-AutoCAD2022.md)。
+> **改墙厚、复制后开洞、车位编号、轴网标注有了新的兼容性信息（2026-12-18／20）。** 下方“Verified capabilities”是旧环境的历史实测。本机在 **T20天正建筑软件 V10.0 + AutoCAD 2022** 与 **T30天正建筑软件 V1.0公测版 + AutoCAD 2022** 上实测了四条路径：直墙宽度读写与撤销；原生门复制后的 `Width` 刷新及墙体 `HoleArea` 变化；轴网创建与兼容回退；车位新建与编号。T30 还验证了门窗刷新后的保存、关闭与重开。**贡献者的 T30-Arch V1.0 Build241231 + AutoCAD 2024 仍是独立证据；本机两套环境均未跑插件自身 MCP 协议层端到端。** 普通兼容回退绘制独立图层的 AutoCAD 标注，不冒充天正原生对象；T20 与 T30 公测版的原生 `TAxisDim2p` 文本坐标路径仍未跑通。**2026-12-20 T20 后续：** 仓库 GUI 选择层在 ok-use 高完整性桌面驱动下，以真实鼠标完成两个方向的原生 `TMultAxisDim`，最终保存的 3×3 轴网得到 **`TDbAxisLabelSet × 2`、`TDbDimension2 × 8`、轴号 1／2／3 与 A／B／C 完整可见**。新增 `gui_prepare_view` 用于最大化、居中并刷新截图。**继续完善：** 仓库内新增一键 `gui_annotate_axis_grid`，自动完成准备视图、新截图识别红色正交 `DOTE` 轴网、逐方向点选、回读校验、安全停步和可选保存；T20 上已一键完成均匀 3×3 与非均匀 4×3 两图，并防重复标注。它还支持 `resume=True`：仅当一个方向已有完整原生标注时只补另一方向，已完整时直接返回而不点击。它仍依赖 `T20_HOST_GUI=1` 和真实前台 GUI，不等同于纯命令 `TAxisDim2p`、任意图纸自动取点或已完成插件 MCP 协议层端到端。详见[兼容性更新](#兼容性更新2026-12-18社区反馈)、[T30 实测结果](#本机实测t30-v100-公测版--autocad-2022)、[T20 实测结果](#本机实测t20-v100--autocad-2022)、[T30 报告](docs/实测报告-T30V1.0公测-AutoCAD2022.md)与 [T20 报告](docs/实测报告-T20V10-AutoCAD2022.md)。
 
 ## 兼容性更新（2026-12-18，社区反馈）
 
@@ -87,6 +87,31 @@ So this plugin is not "a wall drawer". It is a **reliable bridge that delivers a
 - 原生批量标注两方向均 `ok=false, success=false`；AutoCAD 历史明确记录 `TAxisDim2p → 请选择起始轴线 → 请选择终止轴线 → 选择无效, 重新选择!`。因此 `native_ok=false`、`annotation_native_ok_count=0`，没有 `TDbAxisLabelSet` / `TDbDimension2` 产出。
 - 默认兼容回退随后两方向均 `ok=true, verified=true`。每个方向新增 `TEXT × 7`、`CIRCLE × 4`、`LINE × 4`，均位于 `T20-AXIS-COMPAT` 层，最终合计 `TEXT 14 / CIRCLE 8 / LINE 8`；逐项回读文本为纵向 `1,2,3,4,6000,6000,6000`、横向 `A,B,C,D,5000,5000,5000`。整体 `ok=true`，回退成功数 2。截图中可见完整红色轴网、圆圈轴号与尺寸间距；证据见[截图](docs/evidence/t20-axis-compat.png)和[回读 JSON](docs/evidence/t20-axis-compat-result.json)。
 - 这是**普通 AutoCAD 对象的兼容标注**，用于让 AI 自建轴网也有可读的轴号与间距；不冒充天正原生标注，不改写 `DOTE` 原生语义。未测试独立 `annotate_axis_span` / `annotate_single_axis` 在 T20 成功、其他构建、样式/比例适配、大图或存盘重开。
+
+#### 2026-12-20 后续：仓库 GUI 选择层完成 T20 原生 3×3 轴网标注
+
+ok-use 的高完整性桌面运行器直接附加真实 **T20 V10.0 + AutoCAD 2022**。在独立可丢弃图 `flow_axis_gui_01.dwg` 中调用本仓库 `create_custom_axis_grid(annotate=False, x_offsets=[0,6000,12000], y_offsets=[0,5000,10000])`，创建并回读 6 条 `DOTE` `AcDbLine`（`E7`–`EC`）。随后由同一仓库的 `gui_select.run_select_command` 发送真实键盘与鼠标输入，调用原生 `TMultAxisDim`，不是向命令行粘贴坐标。
+
+- **竖向：** 物理屏幕点命中左右竖轴，回车不排除；生成原生轴号 **1、2、3**、`6000 + 6000` 链及四件尺寸。第一次调用 `typed_delta=1, total_delta=5`，工具正确报告 `ok=false`，因为目标为两个方向各一个轴号集，首轮只完成了一组，不能算整单成功。
+- **横向：** 对已完成竖向的图重新预备视图，再重新截图取像素，点底轴与顶轴；第二次调用 `before total=11, typed=1 → after total=16, typed=2`，`total_delta=5, typed_delta=1, ok=true`；生成原生轴号 **A、B、C** 及 `5000 + 5000` 链和另四件尺寸。
+- **最终保存与只读回读：** `save_drawing` 返回 `ok=true, saved=true`。独立调用交接采集得到模型共 16 件：`AcDbLine × 6`、`TDbAxisLabelSet × 2`、`TDbDimension2 × 8`，原生标注均在 `AXIS` 层，没有 `T20-AXIS-COMPAT` 回退对象；独立 count 与 GUI 返回的 `typed=2` 一致。交付证据中的 DWG 副本随后在 CAD 以只读方式重新打开，再次读到完全相同的类型计数以及 `DOTE 6 / AXIS 10` 分层；文件 SHA-256 为 `fe477c25cd083f573ae7e0a4f8b5bc85bde9d35e26fc6fe26c993743c0022d66`。轴号文字从清晰截图人工读取，未通过 COM 提取字符串。
+
+![T20 V10 + AutoCAD 2022：最大化、居中后可见完整的原生 3×3 轴号与尺寸](docs/evidence/t20-okuse-gui-final.png)
+
+证据：[完整成图截图](docs/evidence/t20-okuse-gui-final.png)、[保存的最终 DWG 副本](docs/evidence/t20-okuse-gui-final.dwg)、[只读重开回读](docs/evidence/t20-okuse-reopen-readback.json)、[第二方向 GUI 返回](docs/evidence/t20-okuse-gui-final-second-direction.json)、[最终独立回读](docs/evidence/t20-okuse-native-axis-complete.json)、[首轮部分范围保存回读](docs/evidence/t20-okuse-native-axis-click.json) 与 [原始 DOTE 线回读](docs/evidence/t20-okuse-raw-dote-lines.json)。早期 `okuse_trial_01.dwg` 仅部分范围，保留为历史证据，不是最终结果。
+
+**新工具与边界。** `gui_prepare_view(zoom_factor=0.8, maximize=True)` 将 CAD 最大化、居中、缩放并确认前台，下一次动作必须重新截图；`gui_select_command` 接受显式 `screen_points`（物理屏幕像素）或 `screen_label_points`，避免在 T20 用文本 `ZOOM` 后沿用失效的视口换算。一次调用只做一个方向；整体 `ok=true` 仍只表示本次实体增量达到预期，两个方向是否完整须结合独立读数和图纸。二者属于可选 GUI 能力门控（`T20_HOST_GUI=1`），默认不注册。上层测试驱动用 ok-use/PIL 找线取点并逐方向调用，仓库没有内置任意图纸的自动取点器；生产界面若被遮挡或 DPI/前台不正确，仍可能失败。框选拖拽编排没有并入本轮可用功能，未验证其可靠性。`create_custom_axis_grid` 的纯文本 `TAxisDim2p` 自动路径及普通回退保持原状，未由本次 GUI 成功冒充修复。
+
+#### 2026-12-20 再后续：仓库内置一键 `gui_annotate_axis_grid` 与单方向续跑
+
+上一段记录的是逐方向手工编排阶段。此后新增可选工具 **`gui_annotate_axis_grid(zoom_factor=0.8, maximize=True, save=False, resume=False)`**，把准备视图、GDI 新截图识别红色轴网、少量匹配校验、两方向真实 `TMultAxisDim` 点选、独立类型回读与安全停步接入仓库；上层不再自己写取点和两方向循环。
+
+- **均匀 3×3：** 独立图 `night_grid_01.dwg` 的 6 条红色 `DOTE` 线经一次调用完成竖向点击 `[[646,727],[1351,727]]` 与横向点击 `[[1088,430],[1088,730]]`。两方向分别得到 `typed_delta=1,total_delta=5`；最终 `ok=true,outcome="completed",partial=false,saved=true`，回读 `AcDbLine × 6、TDbAxisLabelSet × 2、TDbDimension2 × 8`，无普通兼容标注。对同一已标图再次调用，在开始前返回 `ok=false,stage="precondition",outcome="not_started"`，拒绝重复标注且不发送点击。
+- **非均匀 4×3：** 另一独立图 `night_grid_02.dwg`（x=0/3000/9000/15000、y=0/4000/9000，7 条 `DOTE` 线）同样一次调用完成两方向，最终 `ok=true,saved=true`，回读 `AcDbLine × 7、TDbAxisLabelSet × 2、TDbDimension2 × 8`；截图中竖向轴号 1–4、横向 A–C 双端完整，总尺寸与分尺寸正确。两份保存的图随后都以只读方式重新打开，类型、数量与图层独立回读一致。
+- **停步与保存边界：** 开始前要求当前图由本工具拥有、已有竖向/横向轴线至少各两条、均为正交直线，且尚无原生轴号集；竖向未达预期就停止，不改横向；只有最后两个方向都验证成功，`save=true` 才保存。竖向已成功而横向失败会返回 `partial=true`，保留现场，不自动重试或回滚。它只处理当前视图中可识别的红色 `DOTE` 正交轴网，不是任意样式、比例、遮挡、代理对象或大图的通用识别器；仍未启用框选拖拽，也未做 MCP 协议层端到端。`create_custom_axis_grid` 的原生文本命令/兼容回退默认行为不变。
+- **续跑与幂等：** 默认 `resume=False` 仍拒绝已有原生轴号集的图，防重复。传 `resume=True` 时，工具只读回 `AXIS` 层原生轴号集与 `TDbDimension2` 包围盒，以“尺寸覆盖网格跨度、位于对应方向外侧”判断方向，不依赖线条宽高比。仅一个方向完整（1 个轴号集、4 个同方向尺寸）时，只点击缺失方向并最终再回读；两方向已完整时返回 `outcome="already_complete", saved=false`，不发新点击或保存；标签数/层异常、内部或歧义尺寸、残缺半成品、几何类型异常都停步，不盲补。本机实测 `resume_grid_01.dwg` 竖向已完成，一次续跑只点横向，最终 `AcDbLine 6 / TDbAxisLabelSet 2 / TDbDimension2 8`，保存后关闭重开独立回读一致；再次调用幂等。反向“仅横向完成→补竖向”以离线假件测试覆盖，未另做该方向的实机图。
+
+实机证据：[均匀 3×3 截图](docs/evidence/t20-okuse-oneclick-3x3.png)、[3×3 结果 JSON](docs/evidence/t20-okuse-oneclick-3x3.json)、[均匀 3×3 DWG](docs/evidence/t20-okuse-oneclick-3x3.dwg)、[非均匀 4×3 截图](docs/evidence/t20-okuse-oneclick-4x3.png)、[4×3 结果 JSON](docs/evidence/t20-okuse-oneclick-4x3.json)、[非均匀 4×3 DWG](docs/evidence/t20-okuse-oneclick-4x3.dwg)、[两图只读重开回读](docs/evidence/t20-okuse-oneclick-reopen-readback.json)、[续跑结果 JSON](docs/evidence/t20-okuse-resume-result.json)、[续跑后幂等返回](docs/evidence/t20-okuse-resume-already-complete.json)、[续跑保存后重开回读](docs/evidence/t20-okuse-resume-reopen-readback.json)、[续跑完成截图](docs/evidence/t20-okuse-resume-complete.png)。轴号文字由清晰截图人工辨读；COM 回读核验原生类型、数量、图层与句柄。
 
 **车位新建与编号（`create_parking_spaces` / `number_parking_spaces`，pywin32/COM/命令行）。**
 

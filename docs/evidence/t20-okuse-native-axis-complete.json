@@ -1,0 +1,68 @@
+{
+  "ok": true,
+  "document": {
+    "name": "flow_axis_gui_01.dwg",
+    "path": "C:\\Users\\Administrator\\Desktop\\TianZheng-ai-plugin-main\\.tmp-okuse\\flow_axis_gui_01.dwg"
+  },
+  "extents": [
+    0.0,
+    0.0,
+    12000.0,
+    10000.0
+  ],
+  "type_counts": {
+    "AcDbLine": 6,
+    "TDbAxisLabelSet": 2,
+    "TDbDimension2": 8
+  },
+  "pending": [
+    {
+      "kind": "axis_grid_dim",
+      "label": "轴网原生标注（逐方向）",
+      "command": "TMultAxisDim",
+      "point_mode": "",
+      "supported": true,
+      "expect_delta": 1,
+      "already_looks_done": false,
+      "finished_hint": "",
+      "handles": [
+        "E7",
+        "E8",
+        "E9",
+        "EA",
+        "EB",
+        "EC"
+      ],
+      "requires_handles": true,
+      "pick_points": [
+        [
+          0.0,
+          5000.0
+        ],
+        [
+          6000.0,
+          5000.0
+        ],
+        [
+          12000.0,
+          5000.0
+        ],
+        [
+          6000.0,
+          0.0
+        ],
+        [
+          6000.0,
+          5000.0
+        ],
+        [
+          6000.0,
+          10000.0
+        ]
+      ],
+      "points": [],
+      "note": "先调用 gui_prepare_view 最大化并居中，再从新截图读取物理像素；gui_select_command(command='TMultAxisDim', screen_points=[第一条轴线上一点, 最后一条轴线上一点], verify_type='TCH_AXIS_LABEL', expect_delta=1)。一次调用只处理一个方向，收到排除选择提示时空回车不排除；另一方向重新预备视图、重新截图再调用。typed_delta=1 并不证明两方向全部完成；不把世界坐标或旧截图坐标传给 screen_points。"
+    }
+  ],
+  "handoff_text": "# 交接清单（给带 GUI 的 AI 执行）\n\n图：C:\\Users\\Administrator\\Desktop\\TianZheng-ai-plugin-main\\.tmp-okuse\\flow_axis_gui_01.dwg\n现有实体：TDbDimension2 8 / AcDbLine 6 / TDbAxisLabelSet 2\n\n已完成（插件按类型判定，仅供参考）：\n- 单轴标注（轴号圈）：2 个（TDbAxisLabelSet 2）\n\n待办（照单执行，别动其他实体）：\n1. 轴网原生标注（逐方向）　命令 TMultAxisDim\n   目标句柄：E7、E8、E9、EA、EB、EC\n   点选对象用这些点：0,5000｜6000,5000｜12000,5000｜6000,0｜6000,5000｜6000,10000\n   预期实体增量：1\n   注意：先调用 gui_prepare_view 最大化并居中，再从新截图读取物理像素；gui_select_command(command='TMultAxisDim', screen_points=[第一条轴线上一点, 最后一条轴线上一点], verify_type='TCH_AXIS_LABEL', expect_delta=1)。一次调用只处理一个方向，收到排除选择提示时空回车不排除；另一方向重新预备视图、重新截图再调用。typed_delta=1 并不证明两方向全部完成；不把世界坐标或旧截图坐标传给 screen_points。\n\n要求：只补上面几项，不要动其它实体；做完 save_drawing 存盘，把路径和每项的实体增量回来告诉我。\n提醒：同一张图别让两个 AI 同时操作，会互相抢 CAD 的焦点和命令行。"
+}

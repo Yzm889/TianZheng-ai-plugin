@@ -1,0 +1,204 @@
+{
+  "reopened_read_only": [
+    {
+      "name": "night_grid_01.dwg",
+      "saved": true,
+      "total": 16,
+      "counts": {
+        "AcDbLine": 6,
+        "TDbAxisLabelSet": 2,
+        "TDbDimension2": 8
+      },
+      "labels": [
+        {
+          "handle": "F5",
+          "type": "TDbAxisLabelSet",
+          "layer": "AXIS"
+        },
+        {
+          "handle": "FC",
+          "type": "TDbAxisLabelSet",
+          "layer": "AXIS"
+        }
+      ],
+      "dimensions": [
+        {
+          "handle": "F6",
+          "type": "TDbDimension2",
+          "layer": "AXIS"
+        },
+        {
+          "handle": "F7",
+          "type": "TDbDimension2",
+          "layer": "AXIS"
+        },
+        {
+          "handle": "F8",
+          "type": "TDbDimension2",
+          "layer": "AXIS"
+        },
+        {
+          "handle": "F9",
+          "type": "TDbDimension2",
+          "layer": "AXIS"
+        },
+        {
+          "handle": "FD",
+          "type": "TDbDimension2",
+          "layer": "AXIS"
+        },
+        {
+          "handle": "FE",
+          "type": "TDbDimension2",
+          "layer": "AXIS"
+        },
+        {
+          "handle": "FF",
+          "type": "TDbDimension2",
+          "layer": "AXIS"
+        },
+        {
+          "handle": "100",
+          "type": "TDbDimension2",
+          "layer": "AXIS"
+        }
+      ],
+      "lines": [
+        {
+          "handle": "E7",
+          "type": "AcDbLine",
+          "layer": "DOTE"
+        },
+        {
+          "handle": "E8",
+          "type": "AcDbLine",
+          "layer": "DOTE"
+        },
+        {
+          "handle": "E9",
+          "type": "AcDbLine",
+          "layer": "DOTE"
+        },
+        {
+          "handle": "EA",
+          "type": "AcDbLine",
+          "layer": "DOTE"
+        },
+        {
+          "handle": "EB",
+          "type": "AcDbLine",
+          "layer": "DOTE"
+        },
+        {
+          "handle": "EC",
+          "type": "AcDbLine",
+          "layer": "DOTE"
+        }
+      ]
+    },
+    {
+      "name": "night_grid_02.dwg",
+      "saved": true,
+      "total": 17,
+      "counts": {
+        "AcDbLine": 7,
+        "TDbAxisLabelSet": 2,
+        "TDbDimension2": 8
+      },
+      "labels": [
+        {
+          "handle": "F6",
+          "type": "TDbAxisLabelSet",
+          "layer": "AXIS"
+        },
+        {
+          "handle": "FD",
+          "type": "TDbAxisLabelSet",
+          "layer": "AXIS"
+        }
+      ],
+      "dimensions": [
+        {
+          "handle": "F7",
+          "type": "TDbDimension2",
+          "layer": "AXIS"
+        },
+        {
+          "handle": "F8",
+          "type": "TDbDimension2",
+          "layer": "AXIS"
+        },
+        {
+          "handle": "F9",
+          "type": "TDbDimension2",
+          "layer": "AXIS"
+        },
+        {
+          "handle": "FA",
+          "type": "TDbDimension2",
+          "layer": "AXIS"
+        },
+        {
+          "handle": "FE",
+          "type": "TDbDimension2",
+          "layer": "AXIS"
+        },
+        {
+          "handle": "FF",
+          "type": "TDbDimension2",
+          "layer": "AXIS"
+        },
+        {
+          "handle": "100",
+          "type": "TDbDimension2",
+          "layer": "AXIS"
+        },
+        {
+          "handle": "101",
+          "type": "TDbDimension2",
+          "layer": "AXIS"
+        }
+      ],
+      "lines": [
+        {
+          "handle": "E7",
+          "type": "AcDbLine",
+          "layer": "DOTE"
+        },
+        {
+          "handle": "E8",
+          "type": "AcDbLine",
+          "layer": "DOTE"
+        },
+        {
+          "handle": "E9",
+          "type": "AcDbLine",
+          "layer": "DOTE"
+        },
+        {
+          "handle": "EA",
+          "type": "AcDbLine",
+          "layer": "DOTE"
+        },
+        {
+          "handle": "EB",
+          "type": "AcDbLine",
+          "layer": "DOTE"
+        },
+        {
+          "handle": "EC",
+          "type": "AcDbLine",
+          "layer": "DOTE"
+        },
+        {
+          "handle": "ED",
+          "type": "AcDbLine",
+          "layer": "DOTE"
+        }
+      ]
+    }
+  ],
+  "remaining_documents": [
+    "t20-okuse-gui-final.dwg"
+  ]
+}

@@ -12,7 +12,7 @@ from typing import Any
 
 from mcp.server.mcpserver import MCPServer
 
-from . import (acad_conn, env_check, gui_select, handoff, native_tools,
+from . import (acad_conn, env_check, gui_axis, gui_select, handoff, native_tools,
                inspect_deep, layers, measure, nl_dispatch, opening_library,
                plot_export, scene_build, template_clone, tianzheng_query,
                tianzheng_runner)
@@ -729,13 +729,16 @@ def list_plot_devices() -> str:
     ),
 )
 def capability_report() -> str:
-    gui_tools = ["gui_click_targets", "gui_select_command"] if gui_select.gui_enabled() else []
+    gui_tools = (["gui_annotate_axis_grid", "gui_prepare_view",
+                  "gui_click_targets", "gui_select_command"]
+                 if gui_select.gui_enabled() else [])
     payload = {
         "ok": True,
         "host_gui": gui_select.gui_enabled(),
         "env_flag": gui_select.GUI_ENV,
         "gui_tools": gui_tools,
         "gui_unlocks": [
+            "轴网标注 TMultAxisDim（逐方向点选首末轴线，再用新截图定位另一方向）",
             "半径标注 TDimRad / 直径标注 TDimDia（要先选中圆弧）",
             "面积统计 TCountArea（要先选中房间/闭合对象）",
             "填充面积 THatchArea（要先选中填充）",
@@ -754,8 +757,13 @@ def capability_report() -> str:
             "不要每轮都重复；用户明确表示不方便换工具时也不用再说",
         ],
         "note_when_present": (
-            "当前宿主已开启桌面控制，选择类命令可用。仍建议先 ZOOM 全图，让目标都落在"
-            "视图内再点；点完会用实体增量核对结果。"
+            "当前宿主已开启桌面控制。未标注的红色 DOTE 轴网优先调用 gui_annotate_axis_grid，"
+            "一次完成准备视图、截图识别、两个方向的原生轴网标注和回读。其它点选命令先调用 "
+            "gui_prepare_view 最大化并居中全图，再从新截图"
+            "取精确像素点选；点完用实体增量核对结果。轴网标注 TMultAxisDim 一次处理一个方向；"
+            "若上一次已完整生成单一方向，可给 gui_annotate_axis_grid 传 resume=true，"
+            "按 AXIS 图层原生轴号集与 4 个同方向尺寸回读，只补另一个方向；"
+            "回读不完整或歧义时停步，不盲重试。"
         ),
     }
     if not gui_select.gui_enabled():
@@ -769,15 +777,23 @@ def capability_report() -> str:
         "READ-ONLY on the drawing: build a hand-off checklist for a GUI-capable host. "
         "Call it right before you stop working on a drawing that still needs click-only "
         "commands (radius/diameter dims, area statistics, hatch area, text frames, room "
-        "sorting, wall splitting, single-axis labels, parking numbers). It returns the "
+        "sorting, wall splitting, single-axis labels, native multi-axis grid dimensions). "
+        "It returns the "
         "dwg path, what already exists, and for each pending item the exact Tianzheng "
         "command, target handles, a pick point that really hits the object, and the "
         "points the command will ask for (dimension-line position / table insertion / "
-        "wall baseline points). handoff_text is a ready-to-paste Chinese brief.\n"
+        "wall baseline points). For axis_grid_dim, all DOTE lines are references and the "
+        "note prefers gui_annotate_axis_grid for an unannotated red orthogonal DOTE grid; "
+        "manual takeover requires gui_prepare_view + a fresh screenshot + screen_points, "
+        "one direction per call; handles/world points are not substitutes for pixels. "
+        "parking_number points to parking.number_parking_spaces (runtime command probe) "
+        "rather than reporting the old unsupported status. handoff_text is a "
+        "ready-to-paste Chinese brief.\n"
         "pending = [{\"kind\": \"radius_dim\"|\"diameter_dim\"|\"area_stat\"|\"hatch_area\"|"
-        "\"text_frame\"|\"room_sort\"|\"wall_split\"|\"axis_label\"|\"parking_number\", "
+        "\"text_frame\"|\"room_sort\"|\"wall_split\"|\"axis_label\"|\"axis_grid_dim\"|"
+        "\"parking_number\", "
         "\"note\"?: str, \"handles\"?: [str], \"points\"?: [[x,y]]}]. "
-        "Chinese kinds such as 半径/面积/填充/加框/分段 are also accepted."
+        "Chinese kinds such as 半径/面积/填充/加框/分段/轴网标注/车位编号 are also accepted."
     ),
 )
 def handoff_to_gui_host(pending: list[dict[str, Any]] | None = None,
@@ -796,6 +812,59 @@ def handoff_to_gui_host(pending: list[dict[str, Any]] | None = None,
 
 
 if gui_select.gui_enabled():
+    @mcp.tool(
+        name="gui_annotate_axis_grid",
+        description=(
+            "GUI TIER — ONE CALL for an unannotated orthogonal DOTE axis grid: "
+            "maximise/centre CAD, capture a fresh screenshot, locate the red axis "
+            "lines, click both endpoints for the vertical TMultAxisDim pass, then "
+            "prepare/capture again and run the horizontal pass. Verifies 2 native "
+            "TDbAxisLabelSet objects and 4+4 AXIS dimensions classified by direction, "
+            "plus the expected new dimension count. DOTE lines stay "
+            "native AcDbLine; no ordinary TEXT/CIRCLE fallback is used. Refuses when "
+            "native axis labels already exist unless resume=true; resume accepts only "
+            "a readback-confirmed 1 direction (1 AXIS label set + 4 matching AXIS "
+            "dimensions) and clicks only the missing direction, or reports an already "
+            "complete 2+8 drawing without modifying or saving it. Ambiguous counts, "
+            "layers, or dimension placement stop before input. Also refuses "
+            "non-orthogonal or duplicate DOTE lines, or screenshot/geometry mismatch. "
+            "This avoids duplicate labels and never blindly retries. After a verified "
+            "vertical pass, a horizontal failure returns partial=true with vertical "
+            "kept. save=false modifies only the open drawing; save=true saves after "
+            "all verification passes. resume=true with a missing direction that fails "
+            "or cannot be detected preserves partial=true and sends no blind retry. "
+            "Requires T20_HOST_GUI=1, Windows, primary "
+            "display, and T20's default red DOTE display."
+        ),
+    )
+    def gui_annotate_axis_grid(zoom_factor: float = 0.8, maximize: bool = True,
+                               save: bool = False, resume: bool = False) -> str:
+        try:
+            return _dump(gui_axis.annotate_axis_grid(
+                float(zoom_factor), bool(maximize), bool(save), bool(resume)))
+        except Exception as exc:  # noqa: BLE001
+            return _dump({"ok": False, "error": str(exc)})
+
+    @mcp.tool(
+        name="gui_prepare_view",
+        description=(
+            "GUI TIER: prepare the viewport before screenshot-based picking. Maximizes "
+            "the CAD window (unless maximize=false), brings it to the foreground under "
+            "the normal T20_ALLOW_FOCUS_STEAL policy, zooms to drawing extents and "
+            "centres it with a small margin (zoom_factor in (0,1], default 0.8). Call "
+            "this BEFORE taking the screenshot whose physical pixels are passed as "
+            "screen_points/screen_label_points. Those screenshot pixels bypass the "
+            "sometimes-stale ActiveViewport mapping; world/handle coordinates still "
+            "require a valid viewport. The result reports maximized, foreground, "
+            "document, and any error. Never reuse coordinates from an earlier view."
+        ),
+    )
+    def gui_prepare_view(zoom_factor: float = 0.8, maximize: bool = True) -> str:
+        try:
+            return _dump(gui_select.prepare_gui_view(float(zoom_factor), bool(maximize)))
+        except Exception as exc:  # noqa: BLE001
+            return _dump({"ok": False, "error": str(exc)})
+
     @mcp.tool(
         name="gui_click_targets",
         description=(
@@ -826,12 +895,21 @@ if gui_select.gui_enabled():
             "are absolute screen pixels read off a screenshot: use them when the target "
             "is a 1 px line (axis grids, walls) or when the view was zoomed by keyboard, "
             "because world->screen drifts there. "
-            "Axis-grid annotation: command='TMULTAXISDIM', screen_points=[point on the "
-            "start axis, point on the end axis] -- the command then asks for axes to "
-            "leave out, and one Enter accepts none. "
-            "ok=false means nothing was added; ok=null with count_unreliable=true means "
-            "AutoCAD kept blocking COM afterwards, so the counts could not be read -- "
-            "look at the drawing before calling it a failure."
+            "Axis-grid annotation: for an unannotated red orthogonal DOTE grid, prefer "
+            "gui_annotate_axis_grid, which coordinates both directions and stops safely. "
+            "For manual takeover call gui_prepare_view, take a fresh screenshot, then "
+            "command='TMultAxisDim' with screen_points=[physical pixel on the start "
+            "axis line, physical pixel on the end axis line] and verify_type="
+            "'TCH_AXIS_LABEL', expect_delta=1. One invocation processes ONE direction "
+            "(for example vertical axes 1,2,3) and creates one TDbAxisLabelSet plus "
+            "dimension entities. The command then asks for axes to leave out; one "
+            "Enter accepts none. For another direction prepare/take a new screenshot "
+            "and invoke again at the new pixel positions. "
+            "Read before/after and typed_delta: ok=false means the verified count was "
+            "below expect_delta and MAY BE A PARTIAL SUCCESS (for example typed_delta=1 "
+            "when 2 were expected), so inspect the drawing and tail_after before a "
+            "targeted follow-up. ok=null with count_unreliable=true means AutoCAD kept "
+            "blocking COM so counts could not be read."
         ),
     )
     def gui_select_command(command: str, handles: list[str] = [],

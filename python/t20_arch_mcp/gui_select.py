@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import os
+import math
 import time
 from typing import Any
 
@@ -25,6 +26,80 @@ ENTER_VK = 0x0D
 
 def gui_enabled() -> bool:
     return os.environ.get(GUI_ENV, "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def _prepare_view_impl(zoom_factor: float) -> dict[str, Any]:
+    """Zoom to the drawing extents, then leave a small, centred safety margin."""
+    doc = acad_conn._active_document()
+    # SendCommand is deliberate here: on T20 it also works when the COM
+    # ZoomExtents shortcut does not, and the caller will not use ActiveViewport
+    # for explicit screenshot pixels anyway.
+    doc.SendCommand("_.ZOOM\n_E\n")
+    if abs(zoom_factor - 1.0) > 1e-9:
+        doc.SendCommand(f"_.ZOOM\n{zoom_factor:.6g}x\n")
+    return {
+        "document": acad_conn.doc_name(doc, "?"),
+        "zoom_extents": True,
+        "zoom_factor": zoom_factor,
+    }
+
+
+def prepare_gui_view(zoom_factor: float = 0.8, maximize: bool = True) -> dict[str, Any]:
+    """Prepare a stable viewport before taking the screenshot used for clicking.
+
+    Maximize the CAD window (when requested), centre the model by zooming to its
+    extents, and shrink slightly so axis numbers/margins do not sit against the
+    toolbars.  This never reads stale ActiveViewport pixels.  Call it BEFORE
+    taking the screenshot; subsequent ``screen_points`` must come from that
+    fresh image because the viewport has changed.
+    """
+    if not gui_enabled():
+        raise acad_conn.AcadError(
+            f"宿主没有桌面控制能力（{GUI_ENV} 未开启）。这条命令需要真实鼠标点选。")
+    try:
+        factor = float(zoom_factor)
+    except (TypeError, ValueError) as exc:
+        raise acad_conn.AcadError("zoom_factor 必须是 (0, 1] 内的数字") from exc
+    if not math.isfinite(factor) or not (0.0 < factor <= 1.0):
+        raise acad_conn.AcadError("zoom_factor 必须是 (0, 1] 内的有限数字")
+
+    app = acad_conn._attach_app()
+    hwnd = _hwnd_of(app)
+    pid = _pid_of(hwnd)
+    maximized: bool | None = None
+    maximize_error: str | None = None
+    if maximize:
+        try:
+            import ctypes
+
+            user32 = ctypes.WinDLL("user32", use_last_error=True)
+            user32.ShowWindow(hwnd, 3)  # SW_MAXIMIZE
+            time.sleep(0.45)
+            maximized = bool(user32.IsZoomed(hwnd))
+        except Exception as exc:  # noqa: BLE001
+            maximize_error = f"{type(exc).__name__}: {exc}"
+
+    zoomed = acad_conn._com(_prepare_view_impl, factor, timeout=60)
+    # The screenshot must see CAD, not the chat window that invoked this tool.
+    # Follow the same explicit foreground policy as the other GUI actions
+    # (T20_ALLOW_FOCUS_STEAL=0 is still honoured).
+    foreground = sendinput.ensure_focus(hwnd, attempts=3, settle=0.25)
+    time.sleep(0.2)
+    error = maximize_error
+    if not foreground and not error:
+        error = "CAD 没有拿到前台，截图可能被其他窗口遮挡；先切到 AutoCAD 再试。"
+    return {
+        "ok": bool(zoomed.get("zoom_extents")) and not error,
+        "pid": pid,
+        "hwnd": hwnd,
+        "maximize_requested": bool(maximize),
+        "maximized": maximized,
+        "maximize_error": maximize_error,
+        "foreground": bool(foreground),
+        "error": error,
+        **zoomed,
+        "next": "从本次刷新后的截图取物理像素；最大化/缩放前的坐标不要复用。",
+    }
 
 
 # --------------------------------------------------------------------------- #
@@ -120,12 +195,21 @@ def _lookup(entity_handles: list[str]) -> dict[str, Any]:
 def _plan_impl(spec: dict[str, Any]) -> dict[str, Any]:
     doc = acad_conn._active_document()
     hwnd = int(spec["hwnd"])
-    state = screen_map.view_state_for_doc(doc, hwnd)
-    if not state:
+    picks_in = list(spec["picks"])
+    world_labels_in = list(spec.get("labels", []) or [])
+    # Explicit screenshot pixels do not need ActiveViewport.  Besides avoiding
+    # needless COM work, this matters on T20: keyboard ZOOM moves the picture
+    # without updating ActiveViewport, so a perfectly valid screenshot coordinate
+    # was rejected by the old unconditional viewport check.
+    needs_view = bool(world_labels_in) or any(
+        not (item.get("screen") and len(item.get("screen") or []) == 2)
+        for item in picks_in)
+    state = screen_map.view_state_for_doc(doc, hwnd) if needs_view else None
+    if needs_view and not state:
         return {"ok": False, "error": "读不到视图变换（ActiveViewport 取不到值），先 ZOOM 全图后重试"}
 
     points: list[dict[str, Any]] = []
-    for item in spec["picks"]:
+    for item in picks_in:
         if "screen" in item and item["screen"]:
             # 屏幕像素点：调用方看截图给的绝对位置。
             # MEASURED 2026-11-18: 键盘 ZOOM 能改画面，但 ActiveViewport 读回的
@@ -156,9 +240,8 @@ def _plan_impl(spec: dict[str, Any]) -> dict[str, Any]:
                        "world": [world[0], world[1]],
                        "screen": screen_map.world_to_screen(state, world[0], world[1])})
 
-    screens = [tuple(p["screen"]) for p in points if p.get("screen")]
     labels: list[dict[str, Any]] = []
-    for world in spec.get("labels", []) or []:
+    for world in world_labels_in:
         wx, wy = float(world[0]), float(world[1])
         labels.append({"world": [wx, wy],
                        "screen": screen_map.world_to_screen(state, wx, wy)})
@@ -168,15 +251,25 @@ def _plan_impl(spec: dict[str, Any]) -> dict[str, Any]:
         labels.append({"source": "screen",
                        "screen": (int(scr[0]), int(scr[1]))})
 
+    mapped_screens = [tuple(p["screen"]) for p in points
+                      if p.get("screen") and p.get("source") != "screen"]
+    view = None
+    if state:
+        view = {"left": state["left"], "top": state["top"],
+                "width": state["width"], "height": state["height"],
+                "scale": round(state["scale"], 6)}
     return {
         "ok": all(p.get("screen") for p in points),
         "pid": int(spec.get("pid") or 0),
         "points": points,
         "labels": labels,
-        "view": {"left": state["left"], "top": state["top"],
-                 "width": state["width"], "height": state["height"],
-                 "scale": round(state["scale"], 6)},
-        "all_inside": inside_all(screens, state) if screens else False,
+        "view": view,
+        # Explicit screen pixels came from the caller's fresh screenshot.  Do not
+        # gate them on a mapping already known to be stale.  Only coordinates
+        # derived from world/handle geometry are checked against the view.
+        "all_inside": (inside_all(mapped_screens, state)
+                       if mapped_screens and state else not mapped_screens),
+        "viewport_checked": bool(mapped_screens and state),
     }
 
 
@@ -201,12 +294,16 @@ def _count_impl(spec: dict[str, Any]) -> dict[str, Any]:
     kind = str(spec.get("kind") or "")
     if kind and msp is not None:
         n = 0
+        # TCH_* is the documentation/DXF spelling, while COM exposes e.g.
+        # TDbAxisLabelSet and TDbWall.  Substring matching missed those aliases
+        # and made a successful GUI command read back as zero.
+        from .tianzheng_query import _matches as _type_matches
         for i in range(total):
             try:
                 name = str(msp.Item(i).ObjectName)
             except Exception:  # noqa: BLE001
                 continue
-            if kind.upper() in name.upper():
+            if _type_matches(kind, name):
                 n += 1
         out["typed"] = n
     return out
@@ -491,6 +588,7 @@ def run_select_command(command: str, handles: list[str],
 
     screen_points / screen_label_points 给的是绝对屏幕像素坐标（看截图定位），
     用于"点 1px 细线/点空间里的位置"这类 world→screen 不可靠的场景。
+
     """
     if not gui_enabled():
         raise acad_conn.AcadError(

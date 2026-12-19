@@ -69,5 +69,94 @@ class TestInsideAll(unittest.TestCase):
         self.assertFalse(gui_select.inside_all([(400, 300), (801, 100)], state))
 
 
+class TestPreparedView(unittest.TestCase):
+    def test_prepare_impl_zooms_extents_then_margin(self):
+        doc = mock.Mock()
+        with mock.patch.object(gui_select.acad_conn, "_active_document", return_value=doc), \
+             mock.patch.object(gui_select.acad_conn, "doc_name", return_value="demo.dwg"):
+            result = gui_select._prepare_view_impl(0.8)
+        self.assertEqual(doc.SendCommand.call_args_list,
+                         [mock.call("_.ZOOM\n_E\n"), mock.call("_.ZOOM\n0.8x\n")])
+        self.assertEqual(result, {"document": "demo.dwg", "zoom_extents": True,
+                                  "zoom_factor": 0.8})
+
+    def test_factor_one_needs_only_extents(self):
+        doc = mock.Mock()
+        with mock.patch.object(gui_select.acad_conn, "_active_document", return_value=doc), \
+             mock.patch.object(gui_select.acad_conn, "doc_name", return_value="demo.dwg"):
+            gui_select._prepare_view_impl(1.0)
+        doc.SendCommand.assert_called_once_with("_.ZOOM\n_E\n")
+
+    def test_prepare_validates_factor_before_touching_cad(self):
+        with mock.patch.dict(os.environ, {"T20_HOST_GUI": "1"}), \
+             mock.patch.object(gui_select.acad_conn, "_attach_app") as attach:
+            for bad in (0, -0.5, float("nan"), float("inf"), "bad", 1.5):
+                with self.assertRaises(Exception) as ctx:
+                    gui_select.prepare_gui_view(bad, maximize=False)
+                self.assertIn("zoom_factor", str(ctx.exception))
+            attach.assert_not_called()
+
+    def test_prepare_reports_foreground_and_document(self):
+        with mock.patch.dict(os.environ, {"T20_HOST_GUI": "1"}), \
+             mock.patch.object(gui_select.acad_conn, "_attach_app", return_value=object()), \
+             mock.patch.object(gui_select, "_hwnd_of", return_value=123), \
+             mock.patch.object(gui_select, "_pid_of", return_value=456), \
+             mock.patch.object(gui_select.acad_conn, "_com",
+                               return_value={"document": "demo.dwg", "zoom_extents": True,
+                                             "zoom_factor": 0.8}), \
+             mock.patch.object(gui_select.sendinput, "ensure_focus", return_value=True), \
+             mock.patch.object(gui_select.time, "sleep"):
+            result = gui_select.prepare_gui_view(0.8, maximize=False)
+        self.assertTrue(result["ok"])
+        self.assertTrue(result["foreground"])
+        self.assertIsNone(result["error"])
+        self.assertEqual((result["pid"], result["hwnd"]), (456, 123))
+
+    def test_prepare_does_not_claim_visible_when_focus_refused(self):
+        with mock.patch.dict(os.environ, {"T20_HOST_GUI": "1"}), \
+             mock.patch.object(gui_select.acad_conn, "_attach_app", return_value=object()), \
+             mock.patch.object(gui_select, "_hwnd_of", return_value=123), \
+             mock.patch.object(gui_select, "_pid_of", return_value=456), \
+             mock.patch.object(gui_select.acad_conn, "_com",
+                               return_value={"document": "demo.dwg", "zoom_extents": True,
+                                             "zoom_factor": 0.8}), \
+             mock.patch.object(gui_select.sendinput, "ensure_focus", return_value=False), \
+             mock.patch.object(gui_select.time, "sleep"):
+            result = gui_select.prepare_gui_view(0.8, maximize=False)
+        self.assertFalse(result["ok"])
+        self.assertFalse(result["foreground"])
+        self.assertIn("前台", result["error"])
+
+
+class TestExplicitPixelsAndNativeType(unittest.TestCase):
+    def test_explicit_screen_pixels_do_not_need_activeviewport(self):
+        with mock.patch.object(gui_select.acad_conn, "_active_document", return_value=object()), \
+             mock.patch.object(gui_select.screen_map, "view_state_for_doc",
+                               side_effect=AssertionError("must not read stale viewport")):
+            plan = gui_select._plan_impl(
+                {"hwnd": 123, "pid": 456, "picks": [{"screen": [677, 450]}], "_found": {}})
+        self.assertTrue(plan["ok"])
+        self.assertEqual(plan["points"][0]["screen"], (677, 450))
+        self.assertIsNone(plan["view"])
+        self.assertFalse(plan["viewport_checked"])
+
+    def test_world_or_handle_still_require_viewport(self):
+        with mock.patch.object(gui_select.acad_conn, "_active_document", return_value=object()), \
+             mock.patch.object(gui_select.screen_map, "view_state_for_doc", return_value=None):
+            plan = gui_select._plan_impl(
+                {"hwnd": 123, "pid": 456, "picks": [{"world": [0, 0]}], "_found": {}})
+        self.assertFalse(plan["ok"])
+        self.assertIn("ActiveViewport", plan["error"])
+
+    def test_native_axis_label_alias_is_counted(self):
+        items = [mock.Mock(ObjectName=name) for name in
+                 ("TDbAxisLabelSet", "TDbDimension2", "TDbAxisLabelSet", "AcDbLine")]
+        msp = mock.Mock(Count=len(items), Item=lambda i: items[i])
+        doc = mock.Mock(ModelSpace=msp)
+        with mock.patch.object(gui_select.acad_conn, "_active_document", return_value=doc):
+            got = gui_select._count_impl({"kind": "TCH_AXIS_LABEL"})
+        self.assertEqual(got, {"total": 4, "typed": 2})
+
+
 if __name__ == "__main__":
     unittest.main()

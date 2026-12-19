@@ -32,6 +32,7 @@ class TestKindResolution(unittest.TestCase):
                           ("面积统计", "area_stat"), ("填充面积", "hatch_area"),
                           ("填 充 面积", "area_stat"),   # 拆开写只能靠"面积"兜底
                           ("分段", "wall_split"), ("单轴标注", "axis_label"),
+                          ("轴网标注", "axis_grid_dim"), ("TMultAxisDim", "axis_grid_dim"),
                           ("dia", "diameter_dim"), ("车位编号", "parking_number")):
             self.assertEqual(handoff._resolve_kind(raw), kind, raw)
 
@@ -57,6 +58,21 @@ class TestTargetSelection(unittest.TestCase):
     def test_axis_label_filters_by_layer(self):
         out = handoff.build_handoff(DOC, ENTITIES, [{"kind": "axis_label"}])
         self.assertEqual(out["pending"][0]["handles"], ["21"])
+
+    def test_native_axis_grid_hands_off_all_dote_lines(self):
+        ents = ENTITIES + [
+            {"handle": f"4{i}", "type": "AcDbLine", "layer": "DOTE",
+             "bbox": [0, 1000 * i, 12000, 1000 * i]}
+            for i in range(1, 6)
+        ]
+        out = handoff.build_handoff(DOC, ents, [{"kind": "轴网标注"}])
+        entry = out["pending"][0]
+        self.assertTrue(entry["supported"])
+        self.assertEqual(entry["command"], "TMultAxisDim")
+        self.assertEqual(entry["handles"], ["21", "41", "42", "43", "44", "45"])
+        self.assertEqual(len(entry["pick_points"]), 6)
+        self.assertIn("gui_prepare_view", entry["note"])
+        self.assertIn("一次调用只处理一个方向", entry["note"])
 
     def test_explicit_handles_win(self):
         out = handoff.build_handoff(
@@ -130,21 +146,32 @@ class TestFinishedDetection(unittest.TestCase):
         self.assertTrue(out["pending"][0]["already_looks_done"])
 
 
-class TestUnsupported(unittest.TestCase):
-    def test_parking_is_reported_without_targets(self):
+class TestWorkflowGuidance(unittest.TestCase):
+    def test_parking_points_to_probed_tool_instead_of_stale_unsupported(self):
         out = handoff.build_handoff(DOC, ENTITIES, [{"kind": "parking_number"}])
         entry = out["pending"][0]
-        self.assertFalse(entry["supported"])
-        self.assertIn("TParkingSpace", entry["note"])
+        self.assertTrue(entry["supported"])
+        self.assertIn("parking.number_parking_spaces", entry["note"])
+        self.assertIn("TParkingNumber_C", entry["note"])
+        self.assertIn("人工核对", entry["note"])
+        self.assertNotIn("TParkingSpace", entry["note"])
+        self.assertEqual(entry["handles"], [])
 
     def test_unsupported_item_still_has_handle_fields(self):
         """回归：真图跑时 unsupported 项缺 handles/points 会把调用方 KeyError 掉。"""
         out = handoff.build_handoff(
-            DOC, ENTITIES, [{"kind": "parking_number"}, {"kind": "不存在的活"}])
+            DOC, ENTITIES, [{"kind": "不存在的活"}, {"kind": "parking_number"}])
         for entry in out["pending"]:
             self.assertEqual(entry["handles"], [])
             self.assertEqual(entry["points"], [])
             self.assertEqual(entry["pick_points"], [])
+        self.assertFalse(out["pending"][0]["supported"])
+        self.assertEqual(out["pending"][0]["handles"], [])
+
+    def test_unknown_kind_is_still_reported_as_unsupported(self):
+        out = handoff.build_handoff(DOC, ENTITIES, [{"kind": "不存在的活"}])
+        self.assertFalse(out["pending"][0]["supported"])
+        self.assertIn("暂不支持", out["handoff_text"])
 
 
 class TestHandoffText(unittest.TestCase):
@@ -168,8 +195,11 @@ class TestHandoffText(unittest.TestCase):
         self.assertIn("1. 半径标注", text)
         self.assertIn("2. 面积统计", text)
 
-    def test_parking_appears_as_unsupported_line(self):
-        self.assertIn("暂不支持", self.out["handoff_text"])
+    def test_parking_carries_automation_guidance_not_unsupported_line(self):
+        parking = next(x for x in self.out["pending"] if x["kind"] == "parking_number")
+        self.assertTrue(parking["supported"])
+        self.assertIn("parking.number_parking_spaces", self.out["handoff_text"])
+        self.assertIn("车位编号　命令 TParkingNumber", self.out["handoff_text"])
 
 
 if __name__ == "__main__":

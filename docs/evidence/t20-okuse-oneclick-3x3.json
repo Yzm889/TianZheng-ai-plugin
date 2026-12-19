@@ -1,0 +1,66 @@
+{
+  "environment": "T20 V10.0 + AutoCAD 2022",
+  "runner": "ok-use high-integrity Python process",
+  "tool": "gui_annotate_axis_grid",
+  "document": "night_grid_01.dwg",
+  "call": {
+    "zoom_factor": 0.8,
+    "maximize": true,
+    "save": true
+  },
+  "result": {
+    "ok": true,
+    "stage": "verified",
+    "outcome": "completed",
+    "partial": false,
+    "saved": true
+  },
+  "before": {
+    "lines": 6,
+    "labels": 0,
+    "dimensions": 0,
+    "total": 6
+  },
+  "directions": [
+    {
+      "direction": "vertical",
+      "clicked": [[646, 727], [1351, 727]],
+      "before_total": 6,
+      "before_typed": 0,
+      "after_total": 11,
+      "after_typed": 1,
+      "total_delta": 5,
+      "typed_delta": 1,
+      "ok": true
+    },
+    {
+      "direction": "horizontal",
+      "clicked": [[1088, 430], [1088, 730]],
+      "before_total": 11,
+      "before_typed": 1,
+      "after_total": 16,
+      "after_typed": 2,
+      "total_delta": 5,
+      "typed_delta": 1,
+      "ok": true
+    }
+  ],
+  "final": {
+    "total": 16,
+    "counts": {
+      "AcDbLine": 6,
+      "TDbAxisLabelSet": 2,
+      "TDbDimension2": 8
+    }
+  },
+  "duplicate_guard": {
+    "call": {"zoom_factor": 0.8, "maximize": true, "save": false},
+    "ok": false,
+    "stage": "precondition",
+    "outcome": "not_started",
+    "partial": false,
+    "error": "图中已有原生轴号集；一键工具只处理未标注轴网，防止重复。"
+  },
+  "screenshot": "t20-okuse-oneclick-3x3.png",
+  "note": "轴号由清晰截图人工辨读；回读核验的是天正原生类型、数量、图层和句柄。"
+}

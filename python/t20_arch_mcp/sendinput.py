@@ -20,6 +20,28 @@ import os
 import time
 from ctypes import wintypes
 
+
+def _enable_dpi_awareness() -> None:
+    """Keep SendInput pixels aligned with physical screenshots on scaled displays.
+
+    MEASURED 2026-12-20 on a 1920x1080 desktop at 125% scaling: a DPI-unaware
+    Python reported ``GetSystemMetrics == (1536, 864)`` and a restored CAD window
+    as ``1550 px`` wide.  Click coordinates read from a real 1920x1080 screenshot
+    were then normalised against the virtual desktop and could miss one-pixel
+    lines.  Per-monitor DPI awareness makes GetSystemMetrics, window rectangles
+    and SendInput use the same physical coordinate space.  Best-effort: an
+    already-aware host (or older Windows) simply keeps its existing mode.
+    """
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(2)  # PER_MONITOR_DPI_AWARE
+    except Exception:  # noqa: BLE001
+        try:
+            ctypes.windll.user32.SetProcessDPIAware()
+        except Exception:  # noqa: BLE001
+            pass
+
+
+_enable_dpi_awareness()
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 
 INPUT_KEYBOARD = 1

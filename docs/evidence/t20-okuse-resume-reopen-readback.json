@@ -1,0 +1,193 @@
+{
+  "active": {
+    "Name": "resume_grid_01.dwg",
+    "FullName": "C:\\Users\\Administrator\\Desktop\\TianZheng-ai-plugin-main\\.tmp-resume\\resume_grid_01.dwg",
+    "Path": "C:\\Users\\Administrator\\Desktop\\TianZheng-ai-plugin-main\\.tmp-resume",
+    "Saved": true,
+    "ModelSpaceCount": 16,
+    "is_owned_by_server": true
+  },
+  "geometry": {
+    "ok": true,
+    "vertical_offsets": [
+      0.0,
+      12000.0,
+      24000.0
+    ],
+    "horizontal_offsets": [
+      0.0,
+      9000.0,
+      15000.0
+    ],
+    "vertical_count": 3,
+    "horizontal_count": 3,
+    "line_count": 6,
+    "rejected": [],
+    "document": "resume_grid_01.dwg",
+    "existing_labels": 2,
+    "dimension_count": 8,
+    "dote_line_count": 6,
+    "native_labels": [
+      {
+        "handle": "F5",
+        "layer": "AXIS",
+        "bbox": [
+          [
+            -400.0000000000008,
+            -4800.0
+          ],
+          [
+            24400.0,
+            19800.0
+          ]
+        ]
+      },
+      {
+        "handle": "FC",
+        "layer": "AXIS",
+        "bbox": [
+          [
+            -4800.000000000003,
+            -400.0000000000011
+          ],
+          [
+            28800.0,
+            15400.0
+          ]
+        ]
+      }
+    ],
+    "native_axis_dimensions": [
+      {
+        "handle": "F6",
+        "layer": "AXIS",
+        "bbox": [
+          [
+            -2.0206672185931327e-13,
+            -3550.0
+          ],
+          [
+            24000.0,
+            -300.0
+          ]
+        ]
+      },
+      {
+        "handle": "F7",
+        "layer": "AXIS",
+        "bbox": [
+          [
+            -1.5308084989341916e-13,
+            -2750.0
+          ],
+          [
+            24000.0,
+            -300.0
+          ]
+        ]
+      },
+      {
+        "handle": "F8",
+        "layer": "AXIS",
+        "bbox": [
+          [
+            2.0206672185931327e-13,
+            15300.0
+          ],
+          [
+            24000.0,
+            18550.0
+          ]
+        ]
+      },
+      {
+        "handle": "F9",
+        "layer": "AXIS",
+        "bbox": [
+          [
+            1.5308084989341916e-13,
+            15300.0
+          ],
+          [
+            24000.0,
+            17750.0
+          ]
+        ]
+      },
+      {
+        "handle": "FD",
+        "layer": "AXIS",
+        "bbox": [
+          [
+            -3550.0000000000027,
+            -7.347880794884119e-13
+          ],
+          [
+            -300.0,
+            15000.0
+          ]
+        ]
+      },
+      {
+        "handle": "FE",
+        "layer": "AXIS",
+        "bbox": [
+          [
+            -2750.0000000000027,
+            -5.388445916248355e-13
+          ],
+          [
+            -300.0,
+            15000.0
+          ]
+        ]
+      },
+      {
+        "handle": "FF",
+        "layer": "AXIS",
+        "bbox": [
+          [
+            24299.999999999996,
+            -6.123233995736766e-14
+          ],
+          [
+            27550.0,
+            15000.0
+          ]
+        ]
+      },
+      {
+        "handle": "100",
+        "layer": "AXIS",
+        "bbox": [
+          [
+            24299.999999999996,
+            -6.123233995736766e-14
+          ],
+          [
+            26750.0,
+            15000.0
+          ]
+        ]
+      }
+    ]
+  },
+  "state": {
+    "ok": true,
+    "vertical": 4,
+    "horizontal": 4,
+    "vertical_handles": [
+      "F6",
+      "F7",
+      "F8",
+      "F9"
+    ],
+    "horizontal_handles": [
+      "FD",
+      "FE",
+      "FF",
+      "100"
+    ],
+    "unclassified": []
+  }
+}

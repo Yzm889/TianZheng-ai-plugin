@@ -1,0 +1,299 @@
+{
+  "document": "okuse_trial_01.dwg",
+  "count": 16,
+  "raw_names": {
+    "AcDbLine": 6,
+    "TDbAxisLabelSet": 2,
+    "TDbDimension2": 8
+  },
+  "rows": [
+    {
+      "handle": "E7",
+      "raw": "AcDbLine",
+      "kind": "LINE",
+      "layer": "DOTE",
+      "bbox": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          15000.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "handle": "E8",
+      "raw": "AcDbLine",
+      "kind": "LINE",
+      "layer": "DOTE",
+      "bbox": [
+        [
+          12000.0,
+          0.0,
+          0.0
+        ],
+        [
+          12000.0,
+          15000.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "handle": "E9",
+      "raw": "AcDbLine",
+      "kind": "LINE",
+      "layer": "DOTE",
+      "bbox": [
+        [
+          24000.0,
+          0.0,
+          0.0
+        ],
+        [
+          24000.0,
+          15000.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "handle": "EA",
+      "raw": "AcDbLine",
+      "kind": "LINE",
+      "layer": "DOTE",
+      "bbox": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          24000.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "handle": "EB",
+      "raw": "AcDbLine",
+      "kind": "LINE",
+      "layer": "DOTE",
+      "bbox": [
+        [
+          0.0,
+          9000.0,
+          0.0
+        ],
+        [
+          24000.0,
+          9000.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "handle": "EC",
+      "raw": "AcDbLine",
+      "kind": "LINE",
+      "layer": "DOTE",
+      "bbox": [
+        [
+          0.0,
+          15000.0,
+          0.0
+        ],
+        [
+          24000.0,
+          15000.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "handle": "F5",
+      "raw": "TDbAxisLabelSet",
+      "kind": "TDBAXISLABELSET",
+      "layer": "AXIS",
+      "bbox": [
+        [
+          -400.0,
+          -4800.0,
+          0.0
+        ],
+        [
+          24400.0,
+          19800.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "handle": "F6",
+      "raw": "TDbDimension2",
+      "kind": "TDBDIMENSION2",
+      "layer": "AXIS",
+      "bbox": [
+        [
+          -0.0,
+          -3550.0,
+          0.0
+        ],
+        [
+          24000.0,
+          -300.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "handle": "F7",
+      "raw": "TDbDimension2",
+      "kind": "TDBDIMENSION2",
+      "layer": "AXIS",
+      "bbox": [
+        [
+          -0.0,
+          -2750.0,
+          0.0
+        ],
+        [
+          24000.0,
+          -300.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "handle": "F8",
+      "raw": "TDbDimension2",
+      "kind": "TDBDIMENSION2",
+      "layer": "AXIS",
+      "bbox": [
+        [
+          0.0,
+          15300.0,
+          0.0
+        ],
+        [
+          24000.0,
+          18550.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "handle": "F9",
+      "raw": "TDbDimension2",
+      "kind": "TDBDIMENSION2",
+      "layer": "AXIS",
+      "bbox": [
+        [
+          0.0,
+          15300.0,
+          0.0
+        ],
+        [
+          24000.0,
+          17750.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "handle": "FC",
+      "raw": "TDbAxisLabelSet",
+      "kind": "TDBAXISLABELSET",
+      "layer": "AXIS",
+      "bbox": [
+        [
+          -4800.0,
+          -400.0,
+          0.0
+        ],
+        [
+          28800.0,
+          9400.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "handle": "FD",
+      "raw": "TDbDimension2",
+      "kind": "TDBDIMENSION2",
+      "layer": "AXIS",
+      "bbox": [
+        [
+          -3550.0,
+          -0.0,
+          0.0
+        ],
+        [
+          -300.0,
+          9000.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "handle": "FE",
+      "raw": "TDbDimension2",
+      "kind": "TDBDIMENSION2",
+      "layer": "AXIS",
+      "bbox": [
+        [
+          -2750.0,
+          -0.0,
+          0.0
+        ],
+        [
+          -300.0,
+          9000.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "handle": "FF",
+      "raw": "TDbDimension2",
+      "kind": "TDBDIMENSION2",
+      "layer": "AXIS",
+      "bbox": [
+        [
+          24300.0,
+          -0.0,
+          0.0
+        ],
+        [
+          27550.0,
+          9000.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "handle": "100",
+      "raw": "TDbDimension2",
+      "kind": "TDBDIMENSION2",
+      "layer": "AXIS",
+      "bbox": [
+        [
+          24300.0,
+          -0.0,
+          0.0
+        ],
+        [
+          26750.0,
+          9000.0,
+          0.0
+        ]
+      ]
+    }
+  ]
+}

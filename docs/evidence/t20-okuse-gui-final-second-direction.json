@@ -1,0 +1,37 @@
+{
+  "ok": true,
+  "count_unreliable": false,
+  "command": "TMultAxisDim",
+  "clicked": [
+    {
+      "source": "screen",
+      "screen": [
+        1085,
+        728
+      ]
+    },
+    {
+      "source": "screen",
+      "screen": [
+        1085,
+        443
+      ]
+    }
+  ],
+  "label_clicks": [],
+  "before": {
+    "total": 11,
+    "typed": 1
+  },
+  "after": {
+    "total": 16,
+    "typed": 2
+  },
+  "total_delta": 5,
+  "typed_delta": 1,
+  "expect_delta": 1,
+  "verify_type": "TCH_AXIS_LABEL",
+  "tail_before": "命令: TMultAxisDim请选择起始轴线<退出>:请选择终止轴线<退出>:请选择不需要标注的轴线:请选择不需要标注的轴线:请选择不需要标注的轴线:请选择起始轴线<退出>:*取消*命令: *取消*命令:命令: _.ZOOM指定窗口的角点，输入比例因子 (nX 或 nXP)，或者[全部(A)/中心(C)/动态(D)/范围(E)/上一个(P)/比例(S)/窗口(W)/对象(O)] <实时>: _E命令: _.ZOOM指定窗口的角点，输入比例因子 (nX 或 nXP)，或者[全部(A)/中心(C)/动态(D)/范围(E)/上一个(P)/比例(S)/窗口(W)/对象(O)] <实时>: 0.75x",
+  "tail_after": "令: TMultAxisDim请选择起始轴线<退出>:请选择终止轴线<退出>:请选择不需要标注的轴线:请选择不需要标注的轴线:请选择不需要标注的轴线:请选择起始轴线<退出>:*取消*命令: *取消*命令:命令: _.ZOOM指定窗口的角点，输入比例因子 (nX 或 nXP)，或者[全部(A)/中心(C)/动态(D)/范围(E)/上一个(P)/比例(S)/窗口(W)/对象(O)] <实时>: _E命令: _.ZOOM指定窗口的角点，输入比例因子 (nX 或 nXP)，或者[全部(A)/中心(C)/动态(D)/范围(E)/上一个(P)/比例(S)/窗口(W)/对象(O)] <实时>: 0.75x命令: TMultAxisDim命令: Grids命令: TMultAxisDim请选择起始轴线<退出>:请选择终止轴线<退出>:请选择不需要标注的轴线:请选择起始轴线<退出>:*取消*命令: *取消*",
+  "message": null
+}

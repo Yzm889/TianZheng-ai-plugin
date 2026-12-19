@@ -11,7 +11,7 @@ from typing import Any
 
 from .acad_conn import (
     AcadError, _active_document, _com, allow_foreign_document,
-    is_busy_error, is_owned_document,
+    call_with_retry, is_busy_error, is_owned_document,
 )
 
 
@@ -135,6 +135,16 @@ def _draw_axes_impl(segments: list[dict[str, Any]]) -> dict[str, Any]:
     doc = _active_document()
     if not is_owned_document(doc) and not allow_foreign_document():
         raise AcadError(f"Refusing to modify '{getattr(doc, 'Name', '?')}': this server did not create it.")
+    # A freshly created drawing can finish initialising asynchronously.  The
+    # very first COM read may be rejected even though the document is already
+    # registered as owned.  Warm up that first read with a bounded retry;
+    # otherwise a common create_drawing -> create_axis_grid sequence fails
+    # before adding any entity.  Only RPC "call rejected/retry later" errors
+    # are retried here; genuine property or programming errors still surface.
+    call_with_retry(
+        lambda: int(doc.ModelSpace.Count), attempts=20, delay=0.25,
+        label="读取新图模型空间（创建轴网前）",
+    )
     before = _dote_line_count(doc)
     layer_created = False
     try:

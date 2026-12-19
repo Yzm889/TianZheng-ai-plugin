@@ -1,0 +1,59 @@
+{
+  "environment": "T20 V10.0 + AutoCAD 2022",
+  "runner": "ok-use high-integrity Python process",
+  "tool": "gui_annotate_axis_grid",
+  "document": "night_grid_02.dwg",
+  "call": {
+    "zoom_factor": 0.8,
+    "maximize": true,
+    "save": true
+  },
+  "result": {
+    "ok": true,
+    "stage": "verified",
+    "outcome": "completed",
+    "partial": false,
+    "saved": true
+  },
+  "before": {
+    "lines": 7,
+    "labels": 0,
+    "dimensions": 0,
+    "total": 7
+  },
+  "directions": [
+    {
+      "direction": "vertical",
+      "clicked": [[508, 449], [1488, 449]],
+      "before_total": 7,
+      "before_typed": 0,
+      "after_total": 12,
+      "after_typed": 1,
+      "total_delta": 5,
+      "typed_delta": 1,
+      "ok": true
+    },
+    {
+      "direction": "horizontal",
+      "clicked": [[1141, 438], [1141, 722]],
+      "before_total": 12,
+      "before_typed": 1,
+      "after_total": 17,
+      "after_typed": 2,
+      "total_delta": 5,
+      "typed_delta": 1,
+      "ok": true
+    }
+  ],
+  "final": {
+    "total": 17,
+    "counts": {
+      "AcDbLine": 7,
+      "TDbAxisLabelSet": 2,
+      "TDbDimension2": 8
+    }
+  },
+  "reopen_readback": "t20-okuse-oneclick-reopen-readback.json",
+  "screenshot": "t20-okuse-oneclick-4x3.png",
+  "note": "非均匀轴距 x=[0,3000,9000,15000]、y=[0,4000,9000]；轴号由清晰截图人工辨读，保存的 DWG 已只读重开并回读一致。"
+}

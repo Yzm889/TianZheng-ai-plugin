@@ -80,6 +80,94 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
     `TDbText` on `PKNG-SIGN`. Text contents/start sequence were not read back.
   - Evidence: `docs/evidence/t30_*` JSON and screenshots; full report
     [T30 V1.0 public beta + AutoCAD 2022](docs/实测报告-T30V1.0公测-AutoCAD2022.md).
+- **T20 native-axis GUI follow-up (2026-12-20):** ok-use MCP's
+  high-integrity desktop runner attached to real T20 V10.0 + AutoCAD 2022
+  and created six DOTE `AcDbLine` objects on an isolated disposable drawing
+  through this repository's Python functions. The repository
+  `gui_select.run_select_command` layer then sent real mouse/keyboard input
+  to native **`TMultAxisDim`**, one direction at a time. A four-point request
+  honestly returned `ok=false` after the first label set (`typed_delta=1`);
+  a second prepared view and fresh screenshot completed the horizontal
+  direction (`total 11→16`, `typed 1→2`, `total_delta=5`, `typed_delta=1`).
+  The final saved 3×3 grid has native labels **1/2/3 and A/B/C on both
+  sides** and 16 entities: `AcDbLine × 6`, `TDbAxisLabelSet × 2` (`FC`,
+  `103` on `AXIS`), `TDbDimension2 × 8`, with no plain compatibility
+  annotations. Independent COM readback matches the saved GUI result;
+  strings were read visually. The evidence DWG was then reopened read-only
+  and again returned `AcDbLine 6 / TDbAxisLabelSet 2 / TDbDimension2 8` and
+  `DOTE 6 / AXIS 10` (SHA-256
+  `fe477c25cd083f573ae7e0a4f8b5bc85bde9d35e26fc6fe26c993743c0022d66`). Evidence:
+  `docs/evidence/t20-okuse-gui-final.png`,
+  `docs/evidence/t20-okuse-gui-final.dwg`,
+  `docs/evidence/t20-okuse-reopen-readback.json`,
+  `docs/evidence/t20-okuse-gui-final-second-direction.json`,
+  `docs/evidence/t20-okuse-native-axis-complete.json`. Earlier partial
+  evidence remains `t20-okuse-native-axis-click.png/.json`.
+- Added opt-in `gui_prepare_view(zoom_factor=.8, maximize=True)` to maximize
+  CAD, zoom extents/center, set foreground and require a fresh screenshot;
+  `gui_select_command` accepts explicit physical `screen_points` when T20's
+  keyboard ZOOM leaves the COM viewport stale. Typed counts now reuse native
+  type aliases (`TCH_AXIS_LABEL` → `TDbAxisLabelSet`); SendInput enables DPI
+  awareness before coordinates; axis-grid creation retries only transient
+  COM-busy readback. Handoff guidance describes per-direction native labels
+  and dedicated parking tools. UI drag/window-selection experiments were
+  removed completely after a live failure; box selection is not shipped.
+  Automated `TAxisDim2p`/plain fallback behavior is unchanged. Latest offline
+  regression is **236 tests passed** with `unittest discover` (19.574 s);
+  the 51/226 counts below are earlier pytest results. Real click coordinate
+  detection was supplied by the external ok-use/PIL driver, not a new
+  arbitrary-drawing scanner in the repository.
+- **T20 one-click native-axis grid (2026-12-20 follow-up):** added opt-in
+  `gui_annotate_axis_grid(zoom_factor=0.8, maximize=True, save=False)`
+  (`gui_axis.py`), registered in `server.py`. It checks an owned, unannotated
+  red orthogonal `DOTE` grid, prepares/maximizes the view, captures a fresh
+  GDI screenshot without a Pillow dependency, selects a clickable point at
+  each direction's widest spacing, and runs vertical then horizontal native
+  `TMultAxisDim` through `gui_select.run_select_command`. It stops before
+  clicking on precondition failures, does not continue horizontally after a
+  vertical failure, reports `partial=true` without retry/rollback if the
+  second direction fails, and saves only after final verification.
+  Real T20 V10.0 + AutoCAD 2022 runs: `night_grid_01.dwg` completed 3×3 with
+  `ok=true, saved=true`, readback `AcDbLine 6 / TDbAxisLabelSet 2 /
+  TDbDimension2 8`; a second call on the annotated grid was rejected at
+  `precondition` before clicks. Non-uniform `night_grid_02.dwg` (4×3,
+  x=0/3000/9000/15000, y=0/4000/9000) also completed in one call with
+  `AcDbLine 7 / TDbAxisLabelSet 2 / TDbDimension2 8`, correct visible labels
+  and total/segment dimensions. Both saved DWGs were reopened read-only and
+  returned the same type counts and layers. Evidence:
+  `docs/evidence/t20-okuse-oneclick-3x3.png/.json/.dwg`,
+  `docs/evidence/t20-okuse-oneclick-4x3.png/.json/.dwg`, and
+  `docs/evidence/t20-okuse-oneclick-reopen-readback.json`.
+  Added `test_gui_axis.py` (detection, orchestration, preconditions,
+  partial-failure/save behavior). Latest full offline regression:
+  **250 tests passed (19.699 s)** with `unittest discover`,
+  `T20_HOST_GUI=0`; 236 above is the earlier round. Narrow scope remains:
+  red `DOTE` orthogonal grids visible in the current view, not arbitrary
+  styles/scales/large drawings, not box selection, and not MCP-protocol E2E.
+- **T20 safe resume for partially annotated axis grids (2026-12-20 follow-up):**
+  `gui_annotate_axis_grid` accepts `resume=False` (default unchanged) and is
+  exposed with that argument in `server.py`. `gui_axis._axis_annotation_state`
+  classifies native `AXIS` labels and `TDbDimension2` bounding boxes by
+  covering the DOTE grid span and lying outside one direction; it does not use
+  drawing aspect ratio. With exactly one native label set and four complete
+  dimensions in one direction plus zero in the other, `resume=True` clicks only
+  the missing direction; a complete grid returns `already_complete,saved=false`
+  without input, while ambiguous/internal dimensions, counts, layer mismatch,
+  or partial shapes stop. Real T20 `resume_grid_01.dwg` (3×3, 6 DOTE lines)
+  was already vertically annotated; one resume call clicked only the horizontal
+  endpoints and returned `ok=true,completed,resumed=true,saved=true`, final
+  readback `AcDbLine 6 / TDbAxisLabelSet 2 / TDbDimension2 8` on `DOTE`/`AXIS`.
+  A second complete call sent no clicks and did not save; save-close-reopen
+  independently read back the same 2 label sets, 8 dimensions, and 4+4
+  direction classification. Reverse-direction resume is covered by fake tests,
+  not a separate live run. Evidence:
+  `docs/evidence/t20-okuse-resume-result.json`,
+  `docs/evidence/t20-okuse-resume-already-complete.json`,
+  `docs/evidence/t20-okuse-resume-reopen-readback.json`,
+  `docs/evidence/t20-okuse-resume-complete.png`. Latest full offline regression:
+  **259 tests passed (19.695 s)** with `unittest discover`; focused
+  `test_gui_axis.py` has 23 tests. Scope remains narrow: no arbitrary
+  styles/scales/large drawings, box selection, rollback, or MCP-protocol E2E.
 - `python/tests/test_t30_feedback.py`: offline fake-COM tests for these paths,
   including bounded opt-in recovery for swallowed `PostCommand`, partial
   fallback failure, native-success/no-fallback, and transient document-name

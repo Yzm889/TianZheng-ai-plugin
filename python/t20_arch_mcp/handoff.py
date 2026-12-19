@@ -50,10 +50,31 @@ KIND_SPEC: dict[str, dict[str, Any]] = {
         "targets": ("AcDbLine",), "point_mode": "", "expect_delta": 1,
         "layer": "DOTE",
     },
+    "axis_grid_dim": {
+        "label": "轴网原生标注（GUI）", "command": "TMultAxisDim",
+        "targets": ("AcDbLine",), "point_mode": "", "expect_delta": 1,
+        "layer": "DOTE", "max_targets": 200,
+        "note": (
+            "对当前 owned 图中的未标注红色正交 DOTE 轴网，优先调用 "
+            "gui_annotate_axis_grid(zoom_factor=0.8, maximize=True, save=False)："
+            "它自动准备视图、识别轴网、逐方向运行 TMultAxisDim、回读并在不满足条件时停步；"
+            "仅最终验证两方向成功且 save=True 才保存。需要手工接管时先调用 "
+            "gui_prepare_view 最大化并居中，再从新截图读取物理像素调用 "
+            "gui_select_command(command='TMultAxisDim', screen_points=[第一条轴线上一点, 最后一条轴线上一点], "
+            "verify_type='TCH_AXIS_LABEL', expect_delta=1)。一次调用只处理一个方向，"
+            "收到排除选择提示时空回车不排除；另一方向重新预备视图、重新截图再调用。"
+            "typed_delta=1 并不证明两方向全部完成；不把世界坐标或旧截图坐标传给 screen_points。"
+        ),
+    },
     "parking_number": {
         "label": "车位编号", "command": "TParkingNumber",
         "targets": (), "point_mode": "", "expect_delta": 1,
-        "unsupported": "前置的 TParkingSpace（车位布置）只回“*取消*”不产出实体，图里没有车位可编号",
+        "requires_handles": False,
+        "note": (
+            "优先用 parking.number_parking_spaces(corner1, corner2, side_point)："
+            "它先探测 TParkingNumber / TParkingNumber_C，再执行编号。T20/T30 公测版实测的是 "
+            "TParkingNumber；只核对新增 TCH_TEXT 数量，实际编号字符串与起始序号仍须人工核对。"
+        ),
     },
 }
 
@@ -67,6 +88,9 @@ KIND_ALIASES: dict[str, str] = {
     "房间排序": "room_sort", "排序": "room_sort",
     "墙体分段": "wall_split", "分段": "wall_split",
     "单轴": "axis_label", "单轴标注": "axis_label", "轴号": "axis_label",
+    "轴网标注": "axis_grid_dim", "多轴标注": "axis_grid_dim",
+    "原生轴网标注": "axis_grid_dim", "multiaxis": "axis_grid_dim",
+    "tmultaxisdim": "axis_grid_dim",
     "车位": "parking_number", "车位编号": "parking_number",
 }
 
@@ -270,16 +294,18 @@ def build_handoff(document: dict[str, Any], entities: list[dict[str, Any]],
             continue
 
         handles: list[str] = list(item.get("handles") or [])
-        if not handles:
+        requires_handles = spec.get("requires_handles", True)
+        if not handles and requires_handles:
             accept = spec.get("targets", ())
             layer = spec.get("layer")
+            target_limit = int(spec.get("max_targets", MAX_TARGETS_PER_ITEM))
             for ent in entities:
                 if str(ent.get("type") or "") not in accept:
                     continue
                 if layer and str(ent.get("layer") or "").upper() != layer:
                     continue
                 handles.append(str(ent.get("handle")))
-                if len(handles) >= MAX_TARGETS_PER_ITEM:
+                if len(handles) >= target_limit:
                     break
 
         points: list[list[float]] = [list(p) for p in (item.get("points") or [])]
@@ -298,11 +324,15 @@ def build_handoff(document: dict[str, Any], entities: list[dict[str, Any]],
                     break
 
         entry["handles"] = handles
-        entry["pick_points"] = [_pick_point(e) for e in entities
-                               if str(e.get("handle")) in handles]
+        entry["requires_handles"] = requires_handles
+        entry["pick_points"] = ([_pick_point(e) for e in entities
+                                if str(e.get("handle")) in handles]
+                               if requires_handles else [])
         entry["points"] = points
-        if not handles:
+        if requires_handles and not handles:
             entry["note"] = "图里找不到这类对象（" + "/".join(spec.get("targets", ())) + "），先在纯文本侧把这些画出来"
+        elif spec.get("note"):
+            entry["note"] = str(spec.get("note") or "")
         if item.get("note"):
             entry["note"] = item["note"]
         planned.append(entry)
@@ -342,7 +372,8 @@ def build_handoff(document: dict[str, Any], entities: list[dict[str, Any]],
         lines.append(f"{todo_index}. {entry['label']}　命令 {entry['command']}")
         if entry.get("already_looks_done"):
             lines.append(f"   （图上似乎已有：{entry['finished_hint']}，确认后可以跳过）")
-        lines.append(f"   目标句柄：{'、'.join(entry['handles']) or '（无）'}")
+        if entry.get("requires_handles", True):
+            lines.append(f"   目标句柄：{'、'.join(entry['handles']) or '（无）'}")
         if entry.get("pick_points"):
             pts = "｜".join(
                 f"{_fmt(p[0])},{_fmt(p[1])}" if p else "—"
