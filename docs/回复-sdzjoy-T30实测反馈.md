@@ -4,7 +4,7 @@
 
 你没有只写“某功能不行”或“我这里可以用”，而是把版本、测试方式、接口名、输入顺序、写前写后的读数，以及没有验证的范围一起讲清楚了。尤其是保留只读探针、区分属性写入和前台命令、再给出裸复制对照，这些信息让我们可以直接判断哪里该改、改完能核验什么。
 
-先说结论：**你报告的四条路径已经接入主分支，相关修改在提交 [`bfd2787`](https://github.com/Yzm889/TianZheng-ai-plugin/commit/bfd2787e696fb493f16b7c55fdd8dc6be810c1ce) 中。** 除了贡献者实测，我们后来又在手边两套真实环境里直接调用了仓库的 Python/pywin32 函数：**天正 T20 V10.0 + AutoCAD 2022**，以及 **T30天正建筑软件 V1.0公测版 + AutoCAD 2022**。它们都不是你的 T30-Arch V1.0 Build241231 + AutoCAD 2024，也不是 README 里旧的 V2.0 Build250811 + AutoCAD 2022；两套本机环境也都没有跑 MCP 协议层端到端。下面会把你的实测、两套本机实测和仍未验证的部分分开说。
+先说结论：**你报告的四条路径已经接入主分支，最初的相关修改在提交 [`bfd2787`](https://github.com/Yzm889/TianZheng-ai-plugin/commit/bfd2787e696fb493f16b7c55fdd8dc6be810c1ce) 中。** 除了你的实测，我们后来又直接调用了仓库的 Python/pywin32 函数，在手边两套真实环境里复测：**天正 T20 V10.0 + AutoCAD 2022**，以及 **T30天正建筑软件 V1.0公测版 + AutoCAD 2022**。T30 公测版实机发现的轴网兼容回退瞬态读取问题及修复、完整实测数据和这份回复稿已保存在 [`b441806`](https://github.com/Yzm889/TianZheng-ai-plugin/commit/b4418066f06ec9becd671f47a61c96f560de49a1)。它们都不是你的 T30-Arch V1.0 Build241231 + AutoCAD 2024，也不是 README 里旧的 V2.0 Build250811 + AutoCAD 2022；两套本机环境也都没有跑 MCP 协议层端到端。下面会把你的实测、两套本机实测和仍未验证的部分分开说。
 
 完整数据与证据见[实测报告：T30 V1.0公测版 + AutoCAD 2022](实测报告-T30V1.0公测-AutoCAD2022.md)、[实测报告：T20 V10.0 + AutoCAD 2022](实测报告-T20V10-AutoCAD2022.md)，以及仓库的 `docs/evidence/t30_*` 和 `t20-axis-compat-result.*`。
 
