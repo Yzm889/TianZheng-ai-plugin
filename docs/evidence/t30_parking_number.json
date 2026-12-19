@@ -1,0 +1,74 @@
+{
+  "success": true,
+  "command": "TParkingNumber",
+  "inputs": [
+    "-100,-100",
+    "29000,5400",
+    "",
+    "15000,-1000"
+  ],
+  "sent_payload": "TParkingNumber\\n-100,-100\\n29000,5400\\n\\n15000,-1000\\n",
+  "verify_type": "TCH_TEXT",
+  "verify_mode": "entity_type",
+  "mode": "async",
+  "dispatch_attempts": 1,
+  "dispatch_accepted": true,
+  "counts": {
+    "before": 0,
+    "after": 12,
+    "delta": 12,
+    "model_space_before": 24,
+    "model_space_after": 36
+  },
+  "type_deltas": {
+    "TDBTEXT": 12
+  },
+  "elapsed_seconds": 2.92,
+  "last_prompt": "命令: *取消*",
+  "document": "t30_parking_verified.dwg",
+  "ui_dismissed": [],
+  "command_terminated": {
+    "attempts": 1,
+    "quiescent": true,
+    "method": "PostMessage->658 windows"
+  },
+  "ui_before": {
+    "blocking_dialogs": [],
+    "panels": [
+      "自定义工具栏",
+      "调整工具",
+      "常用快捷功能2",
+      "常用图层快捷工具",
+      "常用快捷功能1"
+    ]
+  },
+  "ui_after": {
+    "blocking_dialogs": [],
+    "panels": [
+      "自定义工具栏",
+      "调整工具",
+      "常用快捷功能2",
+      "常用图层快捷工具",
+      "常用快捷功能1"
+    ]
+  },
+  "dispatch_rounds": 1,
+  "ok": true,
+  "command_candidates": [
+    "TParkingNumber",
+    "TParkingNumber_C"
+  ],
+  "command_probe": {
+    "ok": true,
+    "command": "TParkingNumber",
+    "checked": [
+      {
+        "name": "TParkingNumber",
+        "available": true
+      }
+    ],
+    "method": "AutoLISP getcname",
+    "post_probe_quiescent": true
+  },
+  "input_note": "框选角点1、框选角点2、回车确认、编号侧点；仅以新增 TDbText/TCH_TEXT 数量验证，编号内容和起始序号需另行核对。"
+}

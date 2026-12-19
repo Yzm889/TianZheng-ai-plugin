@@ -25,11 +25,11 @@ So this plugin is not "a wall drawer". It is a **reliable bridge that delivers a
 ---
 
 
-> **改墙厚、复制后开洞、车位编号、无鼠标轴网标注有了新的兼容性信息（2026-12-18）。** 下方“Verified capabilities”是旧环境的历史实测。本机在真实运行的 **T20天正建筑软件 V10.0 + AutoCAD 2022** 上，直接调用仓库 Python 函数并经 pywin32/COM 实测了四条路径：直墙宽度读写与撤销；原生门复制后的 `Width` 刷新及墙体 `HoleArea` 变化；轴网创建与兼容标注回退；车位新建与编号。**T30-Arch V1.0 Build241231 + AutoCAD 2024 的反馈仍是贡献者证据；本机也未跑 MCP 协议层端到端或存盘重开。** 轴网回退产生的是独立图层的普通 AutoCAD 标注，不是天正原生尺寸对象。详见[兼容性更新](#兼容性更新2026-12-18社区反馈)、[本机实测结果](#本机实测t20-v100--autocad-2022)及[完整实测报告](docs/实测报告-T20V10-AutoCAD2022.md)。
+> **改墙厚、复制后开洞、车位编号、轴网标注有了新的兼容性信息（2026-12-18／20）。** 下方“Verified capabilities”是旧环境的历史实测。本机分别在实际运行的 **T20天正建筑软件 V10.0 + AutoCAD 2022** 与 **T30天正建筑软件 V1.0公测版 + AutoCAD 2022** 上，直接调用仓库 Python 函数并经 pywin32/COM 实测了四条路径：直墙宽度读写与撤销；原生门复制后的 `Width` 刷新及墙体 `HoleArea` 变化；轴网创建与兼容标注回退；车位新建与编号。T30 还验证了门窗刷新后的保存、关闭与重开。**贡献者的 T30-Arch V1.0 Build241231 + AutoCAD 2024 仍是独立证据；本机两套环境均未跑 MCP 协议层端到端。** 轴网回退产生的是独立图层的普通 AutoCAD 标注，不是天正原生尺寸对象；在 T20 及本机 T30 公测版上，原生 `TAxisDim2p` 对自建 `DOTE` 直线均未通过。详见[兼容性更新](#兼容性更新2026-12-18社区反馈)、[T30 实测结果](#本机实测t30-v100-公测版--autocad-2022)、[T20 实测结果](#本机实测t20-v100--autocad-2022)、[T30 报告](docs/实测报告-T30V1.0公测-AutoCAD2022.md)与 [T20 报告](docs/实测报告-T20V10-AutoCAD2022.md)。
 
 ## 兼容性更新（2026-12-18，社区反馈）
 
-贡献者在 **天正建筑 T30-Arch V1.0 Build241231 + AutoCAD 2024（24.3，64 位）**、独立空白图的当前会话里用 pywin32 / AutoLISP 报告了以下路径。**本机安装的是 T20 V10.0 + AutoCAD 2022（24.1s），没有贡献者的 T30 + AutoCAD 2024 环境，也没有重测历史基线 V2.0 Build250811 + AutoCAD 2022。** 下表先保留原始反馈，再列本机独立观察；两者不混作同一版本的证据。
+贡献者在 **天正建筑 T30-Arch V1.0 Build241231 + AutoCAD 2024（24.3，64 位）**、独立空白图的当前会话里用 pywin32 / AutoLISP 报告了以下路径。**本机没有贡献者的 T30-Arch V1.0 Build241231 + AutoCAD 2024 环境，也没有重测历史基线 V2.0 Build250811 + AutoCAD 2022；本机先后在 T20 V10.0 + AutoCAD 2022、T30 V1.0公测版 + AutoCAD 2022 上独立测试。** 下表保留原始反馈和 T20 结果；T30 公测版的独立结果见下一节。三者不混作同一版本的证据。
 
 | 能力 | 新接入的路径 | T30 + AutoCAD 2024 反馈 | 本机 T20 V10.0 + AutoCAD 2022 实测 |
 |---|---|---|---|
@@ -38,16 +38,29 @@ So this plugin is not "a wall drawer". It is a **reliable bridge that delivers a
 | 自定义间距轴网并标注 | `create_custom_axis_grid`：COM 建 `DOTE` LINE；原生 `TAxisDim2p` 失败时可自动使用普通 AutoCAD 兼容标注（默认开启，可关闭） | 24×15 m 样本得到 2 个 `TDbAxisLabelSet`、8 个 `TDbDimension2`；同进程 AutoLISP 驱动 | 8 条 `DOTE` LINE 创建并回读成功；原生 `TAxisDim2p` 两方向均报“选择无效, 重新选择!”。兼容回退生成 `T20-AXIS-COMPAT` 层 14 个 TEXT、8 个 CIRCLE、8 个 LINE；回读编号 1–4 / A–D 和间距 6000 / 5000，原生标注对象为 0 |
 | 无鼠标车位编号 | `create_parking_spaces`（`TParkingSpace`）→ `number_parking_spaces`；先探测 `TParkingNumber` 再尝试 `TParkingNumber_C` | 给起终点、框选两角点并回车、给编号侧点，读到 5 个 `TDbText`；同一进程用 AutoLISP 读到 A001–A005 | 新建 30000 mm 样本得到 `POLYLINE × 12` + `BLOCKREFERENCE × 12`；实际命令为 `TParkingNumber`，新增 `TDBTEXT × 12`（模型空间 24 → 36），独立查询到 `PKNG-SIGN` 层 12 个文字；只核对类型、数量、图层和句柄，未读编号文字 |
 
+### 本机实测：T30 V1.0 公测版 + AutoCAD 2022
+
+2026-12-20 在真实桌面程序 **T30天正建筑软件 V1.0公测版 For Autodesk AutoCAD 2022**（安装目录 `C:\Tangent\TArchT30V1`）复测，与贡献者的 T30-Arch V1.0 Build241231 + AutoCAD 2024 仍是不同构建／AutoCAD 版本。以下直接调用仓库 Python 函数并经 pywin32/COM、现有命令传输执行；不是 MCP 协议层端到端。全部在自建的可丢弃临时图中进行，未写入用户原图。完整步骤、边界和证据链接见 [T30 实测报告](docs/实测报告-T30V1.0公测-AutoCAD2022.md)。
+
+| 路径 | T30 V1.0 公测版 + AutoCAD 2022 本机实测 |
+|---|---|
+| 直墙宽度 | `TGWALL` 生成 `6000 × 3000` 居中直墙 `FD`，初始 `120/120/240`。`set_wall_width('FD',250)` 逐侧写 125，回读 `125/125/250`，Y 包围盒 ±120→±125；再设为 200 得 `100/100/200`、±100；一次 `_.U` 恢复 `125/125/250` 与 ±125，仍仅一个 `TDbWall` |
+| 门窗同值回写 | `Tgdoor` 真实点击放置的默认 `900 × 2100` 原生门 `174`，源墙 `HoleArea=1.89`。`clone_from_template('174',…)` 自动刷新副本 `17A` 后墙体 `HoleArea=3.78`；裸 COM `Copy` 的 `17B` 仍使墙为 3.78，显式 `refresh_opening_width('17B')` 回写 Width 900 后墙为 `5.67`。保存、关闭、重开仍为 3 个 `TDbOpening`、墙体 `HoleArea=5.67` |
+| 轴网与兼容标注 | `create_custom_axis_grid` 创建 `x=0/12000/24000`、`y=0/9000/15000` 共 6 条 `DOTE` LINE 成功；原生 `TAxisDim2p` 两方向均 `native_ok=false`、`TCH_AXIS_LABEL` 增量 0。默认 `plain_compat` 回退两方向均成功：各新增 `TEXT×5`、`CIRCLE×3`、`LINE×3`，最终普通标注合计 `TEXT 10 / CIRCLE 6 / LINE 6`；整体 `ok=true`，但 `annotation_native_ok_count=0`、`annotation_fallback_ok_count=2`。不是原生天正轴号或尺寸 |
+| 车位新建与编号 | `create_parking_spaces([0,0],[30000,0])` 成功：新增 `POLYLINE×12`、`BLOCKREFERENCE×12`，模型空间 0→24，2.04 s。探测 `TParkingSpace`、`TParkingNumber` 可用，`TParkingNumber_C` 未注册；`number_parking_spaces` 使用 `TParkingNumber` 一次投递成功，新增 `TDBTEXT×12`、模型空间 24→36，2.92 s，独立查询到 12 个 `PKNG-SIGN` 层 `TDbText`。截图可见车位和编号图形；未程序化读取文字内容，不声称验证起始序号 |
+
+本轮在 T30 实机还发现并修复了一个兼容回退验证缺陷：第一方向已创建全部 11 个普通标注实体，但 `Regen` 后立即读模型空间统计遇到瞬态 `RPC_E_CALL_REJECTED`，旧逻辑把该方向报成失败。现在只对瞬时忙错误退避重试**读取**，不重画已成功写入的图元；失败超过重试预算仍报部分失败。修复后用最终代码在全新临时图重跑，两方向 `fallback.ok=true`、`after_counts` 精确等于预期、`errors=[]`，模型空间最终 28 个实体：`LINE 12`（6 条轴线 + 6 条回退引线）、`TEXT 10`、`CIRCLE 6`。截图和逐项回读见 [轴网截图](docs/evidence/t30-axis-compat-verified.png)、[轴网 JSON](docs/evidence/t30_axis_compat_verified.json)。
+
 **证据边界，也是使用限制：**
 
-- 自动回写结果里的 `verified` 表示 **Width PUT、Regen、Width 回读成功**，插件函数本身不把任意预览面积或几何推测当宽度。本机额外由测试探针直接读取目标墙 `HoleArea`，验证了 `4.70 → 7.06` 的因果变化；这不是自动工具的常规返回值，也未覆盖其他门窗类型。
+- 自动回写结果里的 `verified` 表示 **Width PUT、Regen、Width 回读成功**，插件函数本身不把任意预览面积或几何推测当宽度。本机额外由测试探针直接读取目标墙 `HoleArea`：T20 上为自动 `4.70 → 7.06` 中的显式刷新对照；T30 公测版上为刷新前后 `3.78 → 5.67`，且存盘重开保持。这些独立洞面积核对不是自动工具的常规返回值，也未覆盖其他门窗类型。
 - `WallWidth` 是显式属性路径，不是缩放。两次 PUT 之间可能已有中间状态；本插件检查目标与初始状态、逐次回读、失败时尽量恢复并报告 `verified` / `partial` / `rollback`。反馈只证明了一次成功操作可整体撤销，未证明任意失败/超时后自动回滚一定成功。
 - 墙厚命令 `TWallThick_C` 另列为**可选命令回退**：贡献者把四面墙完整放进视口、逐次给两个框选角点、空字符串结束并给目标宽度 240，命令报告选到 4 面，句柄保留、宽 300 → 240。它是前台命令输入，不是属性 PUT；本工具不擅自 `ZoomExtents` 或改墙，且在没有进程/版本依据的图上不自动启用。
-- 复制回写只针对普通门窗、普通平行直墙的实测案例。整面带洞墙复制请把墙及附属门窗一次选入 `COPY`；单独复制墙再变换曾观察到门窗随副本移动，这类情况需要回到源图验证。弧墙、异形门窗、存盘重开、大图/非均匀场景均未覆盖。
-- 轴网先尝试天正原生点路径，单轴输入不追加回车；批量给首末点后以空字符串结束排除选择。**本机 T20 实测原生批量路径失败**，因此 `create_custom_axis_grid` 默认 `plain_fallback=True`：仅对失败方向在独立层画普通 TEXT/CIRCLE/LINE，并逐个回读图层、文本和最终计数。此时 `ok=true` 表示兼容标注已验证，`native_ok=false`、`verified_by="plain_compat"`、`annotation_native_ok_count=0`；不是 `TDbAxisLabelSet` / `TDbDimension2`，也不是原生天正轴号。`plain_fallback=False` 可只走原生路径；独立 `annotate_axis_span` / `annotate_single_axis` 仍是原生路径。少于两轴的方向跳过并保留已建轴线，整体 `ok=false`、`partial=true`。
-- 车位编号目前只按新增 `TDbText`/`TCH_TEXT` 数量验收；本机看到编号文字实体，但未读取实际字符串或断言从 A001 开始。编号内容、起始序号、选区边界靠工具输入和调用后人工核对。
+- 复制回写只针对普通门窗、普通平行直墙的实测案例。整面带洞墙复制请把墙及附属门窗一次选入 `COPY`；单独复制墙再变换曾观察到门窗随副本移动，这类情况需要回到源图验证。弧墙、异形门窗、窗、整组复制、删除恢复、大图/非均匀场景均未覆盖。T30 公测版已验证单个默认门及两个副本经刷新后的存盘重开；T20 的既有结果不含重开验证。
+- 轴网先尝试天正原生点路径，单轴输入不追加回车；批量给首末点后以空字符串结束排除选择。**本机 T20 V10 与 T30 V1.0 公测版实测原生批量路径对自建 `DOTE` 直线均失败**，因此 `create_custom_axis_grid` 默认 `plain_fallback=True`：仅对失败方向在独立层画普通 TEXT/CIRCLE/LINE，并逐个回读图层、文本和最终计数。此时 `ok=true` 表示兼容标注已验证，`native_ok=false`、`verified_by="plain_compat"`、`annotation_native_ok_count=0`；不是 `TDbAxisLabelSet` / `TDbDimension2`，也不是原生天正轴号。`plain_fallback=False` 可只走原生路径；独立 `annotate_axis_span` / `annotate_single_axis` 仍是原生路径。少于两轴的方向跳过并保留已建轴线，整体 `ok=false`、`partial=true`。
+- 车位编号目前只按新增 `TDbText`/`TCH_TEXT` 数量验收；本机 T20 与 T30 公测版均看到编号文字实体，但未程序化读取实际字符串或断言从 A001 开始。编号内容、起始序号、选区边界靠工具输入和调用后人工核对。
 
-**离线验证范围：** `python/tests/test_t30_feedback.py` 用假 COM / 假命令端口检查属性名与读写方式、单位换算、门窗宽度边界、整组复制请求顺序、回退、轴网输入与失败状态、兼容标注逐项回读、车位参数顺序，以及静默 PostCommand 的重试边界。本机真实 CAD 暴露并促使修复了以下缺陷：raw COM GET 标志错误、DOTE 实际类型 `AcDbLine` 与假件不一致、瞬态 `doc.Name` 读取失败抹掉已完成结果、T20 命令名不同以及 `PostCommand` 被吞。旧组合上的“不可能”结论现收窄为“旧环境在该接口被报告前未找到纯属性路径”；历史记录保留在下方和[未实现功能](未实现功能.md)。
+**离线验证范围：** `python/tests/test_t30_feedback.py` 用假 COM / 假命令端口检查属性名与读写方式、单位换算、门窗宽度边界、整组复制请求顺序、回退、轴网输入与失败状态、兼容标注逐项回读、车位参数顺序，以及静默 PostCommand 的重试边界。本机真实 CAD 暴露并促使修复了以下缺陷：raw COM GET 标志错误、DOTE 实际类型 `AcDbLine` 与假件不一致、瞬态 `doc.Name` 读取失败抹掉已完成结果、兼容标注 Regen 后瞬态 RPC 拒绝导致误报失败、T20 命令名不同以及 `PostCommand` 被吞。旧组合上的“不可能”结论现收窄为“旧环境在该接口被报告前未找到纯属性路径”；历史记录保留在下方和[未实现功能](未实现功能.md)。
 
 ### 本机实测：T20 V10.0 + AutoCAD 2022
 

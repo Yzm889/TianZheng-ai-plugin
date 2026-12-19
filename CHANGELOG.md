@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] - 2026-12-18
+## [Unreleased] - 2026-12-20
 
 ### Added
 
@@ -52,12 +52,41 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   - `TParkingSpace` + `TParkingNumber_C` point/window-selection workflow;
     verification counts new TDbText/TCH_TEXT and does not claim to check label
     contents.
+- **Separate T30 V1.0 public-beta + AutoCAD 2022 live validation** on
+  2026-12-20 (not the contributor's T30-Arch V1.0 Build241231 + AutoCAD
+  2024). Direct Python/pywin32 calls on disposable drawings established:
+  - `TGWALL` centered wall `FD`: `120/120/240` → `set_wall_width(...,250)`
+    → `125/125/250`, bbox Y ±125; → 200 gave `100/100/200`, bbox ±100; one
+    `_.U` restored `125/125/250` and ±125 with one wall still present.
+  - Native default door `174` (900×2100) on wall `FD` with `HoleArea="1.89"`:
+    auto-refreshed clone `17A` took the wall to `"3.78"`; a separate raw
+    `Copy` `17B` left it at `"3.78"` until `refresh_opening_width("17B")`
+    verified the same-value Width PUT and the wall became `"5.67"`. After
+    Save/Close/Open the drawing still had one wall and three TDbOpening
+    objects with Width 900, Height 2100, wall HoleArea `"5.67"`. This is
+    independent probe evidence; the tool's ordinary `verified` still checks
+    Width only. Scope is ordinary door/straight wall, not windows/groups.
+  - Raw COM created six DOTE lines; native `TAxisDim2p` again failed in both
+    directions on this public-beta build. The default plain fallback produced
+    and verified two directions: 10 TEXT + 6 CIRCLE + 6 LINE additions on
+    `T20-AXIS-COMPAT`; six axis lines + fallback totals = 28 model entities.
+    Final result `ok=true`, `annotation_fallback_ok_count=2`,
+    `annotation_native_ok_count=0`, both fallback results `errors=[]`.
+    These are ordinary AutoCAD annotations, not native axis labels/dimensions.
+  - Probed `TParkingSpace` and `TParkingNumber` available,
+    `TParkingNumber_C` missing. Creation added 12 POLYLINE + 12 BLOCKREFERENCE
+    (0 → 24, 2.04 s); final numbering used `TParkingNumber`, dispatched once,
+    added 12 TDBTEXT (24 → 36, 2.92 s), and independent query found 12
+    `TDbText` on `PKNG-SIGN`. Text contents/start sequence were not read back.
+  - Evidence: `docs/evidence/t30_*` JSON and screenshots; full report
+    [T30 V1.0 public beta + AutoCAD 2022](docs/实测报告-T30V1.0公测-AutoCAD2022.md).
 - `python/tests/test_t30_feedback.py`: offline fake-COM tests for these paths,
   including bounded opt-in recovery for swallowed `PostCommand`, partial
   fallback failure, native-success/no-fallback, and transient document-name
-  readback. Focused suite: **50 passed, 9 subtests passed**. Full suite:
-  **225 passed, 89 subtests passed** (run with the installed `mcp`/pywin32
-  dependencies; see HANDOFF for the environment).
+  readback, plus transient RPC-rejection retry of fallback readback. Focused
+  suite: **51 passed, 9 subtests passed**. Full suite: **226 passed, 89
+  subtests passed** (21.31 s with the installed `mcp`/pywin32 dependencies;
+  `compileall` exit 0; see HANDOFF for the environment).
 - `docs/evidence/t20-axis-compat-result.json` and `.png`: retained readback
   output and screenshot from the live T20 compatibility-axis run.
 - `repro/t20_wall_width_probe.lsp`: read-only-by-default AutoLISP probe for a
@@ -81,6 +110,15 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
+- `axis_grid._draw_plain_axis_annotations_impl` read the plain-annotation
+  counts immediately after `Regen`; on real T30 the first direction had
+  already created all 11 entities but that read was transiently rejected
+  (`RPC_E_CALL_REJECTED`, `-2147418111`), so it was reported failed. Added
+  `_plain_axis_counts_when_ready`: retries only transient busy reads with a
+  bounded backoff (20 × 0.25 s), never redraws entities, re-raises non-busy
+  errors, and reports a clear failure if the budget expires. Regression simulates
+  two busy rejections after Regen and asserts exact counts, no duplicates,
+  and only two read retries. Re-run on a fresh T30 drawing passed both directions.
 - `raw_com.py` used Invoke flag `1` (METHOD) for property GET, causing
   “找不到成员” on live T20 despite valid DISPIDs; corrected to
   `DISPATCH_PROPERTYGET=2` (PUT remains 4) and updated the fake dispatch.

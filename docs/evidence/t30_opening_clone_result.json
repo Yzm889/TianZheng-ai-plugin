@@ -1,0 +1,123 @@
+{
+  "clone": {
+    "ok": true,
+    "template": "174",
+    "template_size": [
+      900.0,
+      877.5
+    ],
+    "created_count": 1,
+    "failed_count": 0,
+    "issue_count": 0,
+    "partial": false,
+    "opening_refresh": {
+      "verified": 1,
+      "failed": 0,
+      "unavailable": 0
+    },
+    "created": [
+      {
+        "handle": "17A",
+        "at": [
+          4200.0,
+          -438.75
+        ],
+        "size": [
+          900.0,
+          877.5
+        ],
+        "opening_refresh": {
+          "attempted": true,
+          "verified": true,
+          "width": 900.0,
+          "dispid": 2,
+          "put_ok": true,
+          "regen_ok": true,
+          "readback_ok": true,
+          "readback_width": 900.0
+        }
+      }
+    ],
+    "errors": []
+  },
+  "after": {
+    "hist": {
+      "document": "t30_wall_300.dwg",
+      "model_space_total": 3,
+      "types": {
+        "TDBOPENING": 2,
+        "TDBWALL": 1
+      }
+    },
+    "openings": {
+      "entity_type": "TCH_OPENING",
+      "returned": 2,
+      "model_space_total": 3,
+      "document": "t30_wall_300.dwg",
+      "entities": [
+        {
+          "handle": "174",
+          "object_name": "TDbOpening",
+          "layer": "WINDOW",
+          "index": 1,
+          "bbox": {
+            "min": [
+              2116.5413,
+              -877.5,
+              0.0
+            ],
+            "max": [
+              3016.5413,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "handle": "17A",
+          "object_name": "TDbOpening",
+          "layer": "WINDOW",
+          "index": 2,
+          "bbox": {
+            "min": [
+              3750.0,
+              -877.5,
+              0.0
+            ],
+            "max": [
+              4650.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      ]
+    },
+    "raw": [
+      {
+        "handle": "FD",
+        "object_name": "TDbWall",
+        "layer": "WALL",
+        "Height": 3000.0,
+        "HoleArea": "3.78",
+        "TotalWidth": 250.0,
+        "LeftWidth": 125.0,
+        "RightWidth": 125.0
+      },
+      {
+        "handle": "174",
+        "object_name": "TDbOpening",
+        "layer": "WINDOW",
+        "Width": 900.0,
+        "Height": 2100.0
+      },
+      {
+        "handle": "17A",
+        "object_name": "TDbOpening",
+        "layer": "WINDOW",
+        "Width": 900.0,
+        "Height": 2100.0
+      }
+    ]
+  }
+}

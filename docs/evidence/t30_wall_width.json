@@ -1,0 +1,343 @@
+[
+  {
+    "label": "before",
+    "wall_result": {
+      "ok": true,
+      "properties": {
+        "LeftWidth": {
+          "ok": true,
+          "name": "LeftWidth",
+          "dispid": 2,
+          "value": 120.0
+        },
+        "RightWidth": {
+          "ok": true,
+          "name": "RightWidth",
+          "dispid": 3,
+          "value": 120.0
+        },
+        "TotalWidth": {
+          "ok": true,
+          "name": "TotalWidth",
+          "dispid": 31,
+          "value": 240.0
+        }
+      },
+      "handle": "FD",
+      "object_name": "TDbWall",
+      "document": "t30_wall_300.dwg",
+      "mutated": false,
+      "values": {
+        "left": 120.0,
+        "right": 120.0,
+        "total": 240.0
+      },
+      "centered": true,
+      "sum_matches_total": true
+    },
+    "walls": [
+      {
+        "handle": "FD",
+        "object_name": "TDbWall",
+        "layer": "WALL",
+        "index": 0,
+        "bbox": {
+          "min": [
+            -0.0,
+            -120.0,
+            0.0
+          ],
+          "max": [
+            6000.0,
+            120.0,
+            3000.0
+          ]
+        }
+      }
+    ],
+    "histogram": {
+      "document": "t30_wall_300.dwg",
+      "model_space_total": 1,
+      "types": {
+        "TDBWALL": 1
+      }
+    }
+  },
+  {
+    "label": "set_250",
+    "wall_result": {
+      "ok": true,
+      "handle": "FD",
+      "object_name": "TDbWall",
+      "document": "t30_wall_300.dwg",
+      "requested_total": 250.0,
+      "before": {
+        "LeftWidth": {
+          "ok": true,
+          "name": "LeftWidth",
+          "dispid": 2,
+          "value": 120.0
+        },
+        "RightWidth": {
+          "ok": true,
+          "name": "RightWidth",
+          "dispid": 3,
+          "value": 120.0
+        },
+        "TotalWidth": {
+          "ok": true,
+          "name": "TotalWidth",
+          "dispid": 31,
+          "value": 240.0
+        }
+      },
+      "writes": [
+        {
+          "name": "LeftWidth",
+          "desired": 125.0,
+          "put_ok": true,
+          "readback_ok": true,
+          "actual": 125.0,
+          "verified": true
+        },
+        {
+          "name": "RightWidth",
+          "desired": 125.0,
+          "put_ok": true,
+          "readback_ok": true,
+          "actual": 125.0,
+          "verified": true
+        }
+      ],
+      "original": {
+        "LeftWidth": 120.0,
+        "RightWidth": 120.0,
+        "TotalWidth": 240.0
+      },
+      "regen_ok": true,
+      "after": {
+        "LeftWidth": {
+          "ok": true,
+          "name": "LeftWidth",
+          "dispid": 2,
+          "value": 125.0
+        },
+        "RightWidth": {
+          "ok": true,
+          "name": "RightWidth",
+          "dispid": 3,
+          "value": 125.0
+        },
+        "TotalWidth": {
+          "ok": true,
+          "name": "TotalWidth",
+          "dispid": 31,
+          "value": 250.0
+        }
+      },
+      "total": 250.0,
+      "undo_grouped": true,
+      "changed": true,
+      "verified": true,
+      "note": "两次 PUT 之间可能有中间状态；本次已在同一撤销组内读回校验。"
+    },
+    "walls": [
+      {
+        "handle": "FD",
+        "object_name": "TDbWall",
+        "layer": "WALL",
+        "index": 0,
+        "bbox": {
+          "min": [
+            -0.0,
+            -125.0,
+            0.0
+          ],
+          "max": [
+            6000.0,
+            125.0,
+            3000.0
+          ]
+        }
+      }
+    ],
+    "histogram": {
+      "document": "t30_wall_300.dwg",
+      "model_space_total": 1,
+      "types": {
+        "TDBWALL": 1
+      }
+    }
+  },
+  {
+    "label": "set_200",
+    "wall_result": {
+      "ok": true,
+      "handle": "FD",
+      "object_name": "TDbWall",
+      "document": "t30_wall_300.dwg",
+      "requested_total": 200.0,
+      "before": {
+        "LeftWidth": {
+          "ok": true,
+          "name": "LeftWidth",
+          "dispid": 2,
+          "value": 125.0
+        },
+        "RightWidth": {
+          "ok": true,
+          "name": "RightWidth",
+          "dispid": 3,
+          "value": 125.0
+        },
+        "TotalWidth": {
+          "ok": true,
+          "name": "TotalWidth",
+          "dispid": 31,
+          "value": 250.0
+        }
+      },
+      "writes": [
+        {
+          "name": "LeftWidth",
+          "desired": 100.0,
+          "put_ok": true,
+          "readback_ok": true,
+          "actual": 100.0,
+          "verified": true
+        },
+        {
+          "name": "RightWidth",
+          "desired": 100.0,
+          "put_ok": true,
+          "readback_ok": true,
+          "actual": 100.0,
+          "verified": true
+        }
+      ],
+      "original": {
+        "LeftWidth": 125.0,
+        "RightWidth": 125.0,
+        "TotalWidth": 250.0
+      },
+      "regen_ok": true,
+      "after": {
+        "LeftWidth": {
+          "ok": true,
+          "name": "LeftWidth",
+          "dispid": 2,
+          "value": 100.0
+        },
+        "RightWidth": {
+          "ok": true,
+          "name": "RightWidth",
+          "dispid": 3,
+          "value": 100.0
+        },
+        "TotalWidth": {
+          "ok": true,
+          "name": "TotalWidth",
+          "dispid": 31,
+          "value": 200.0
+        }
+      },
+      "total": 200.0,
+      "undo_grouped": true,
+      "changed": true,
+      "verified": true,
+      "note": "两次 PUT 之间可能有中间状态；本次已在同一撤销组内读回校验。"
+    },
+    "walls": [
+      {
+        "handle": "FD",
+        "object_name": "TDbWall",
+        "layer": "WALL",
+        "index": 0,
+        "bbox": {
+          "min": [
+            -0.0,
+            -100.0,
+            0.0
+          ],
+          "max": [
+            6000.0,
+            100.0,
+            3000.0
+          ]
+        }
+      }
+    ],
+    "histogram": {
+      "document": "t30_wall_300.dwg",
+      "model_space_total": 1,
+      "types": {
+        "TDBWALL": 1
+      }
+    }
+  },
+  {
+    "label": "undo_once",
+    "wall_result": {
+      "undo_doc": "t30_wall_300.dwg",
+      "ok": true,
+      "properties": {
+        "LeftWidth": {
+          "ok": true,
+          "name": "LeftWidth",
+          "dispid": 2,
+          "value": 125.0
+        },
+        "RightWidth": {
+          "ok": true,
+          "name": "RightWidth",
+          "dispid": 3,
+          "value": 125.0
+        },
+        "TotalWidth": {
+          "ok": true,
+          "name": "TotalWidth",
+          "dispid": 31,
+          "value": 250.0
+        }
+      },
+      "handle": "FD",
+      "object_name": "TDbWall",
+      "document": "t30_wall_300.dwg",
+      "mutated": false,
+      "values": {
+        "left": 125.0,
+        "right": 125.0,
+        "total": 250.0
+      },
+      "centered": true,
+      "sum_matches_total": true
+    },
+    "walls": [
+      {
+        "handle": "FD",
+        "object_name": "TDbWall",
+        "layer": "WALL",
+        "index": 0,
+        "bbox": {
+          "min": [
+            -0.0,
+            -125.0,
+            0.0
+          ],
+          "max": [
+            6000.0,
+            125.0,
+            3000.0
+          ]
+        }
+      }
+    ],
+    "histogram": {
+      "document": "t30_wall_300.dwg",
+      "model_space_total": 1,
+      "types": {
+        "TDBWALL": 1
+      }
+    }
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "before": {
+    "ok": true,
+    "name": "HoleArea",
+    "dispid": 7,
+    "value": "3.78"
+  },
+  "refresh": {
+    "attempted": true,
+    "verified": true,
+    "width": 900.0,
+    "dispid": 2,
+    "put_ok": true,
+    "regen_ok": true,
+    "readback_ok": true,
+    "readback_width": 900.0,
+    "ok": true,
+    "handle": "17B",
+    "object_name": "TDbOpening",
+    "mutated": true,
+    "document": "t30_wall_300.dwg"
+  },
+  "after": {
+    "ok": true,
+    "name": "HoleArea",
+    "dispid": 7,
+    "value": "5.67"
+  }
+}

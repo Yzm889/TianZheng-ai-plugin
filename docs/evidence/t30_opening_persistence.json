@@ -1,0 +1,74 @@
+{
+  "before": {
+    "full_name": "C:\\Users\\Administrator\\Desktop\\TianZheng-ai-plugin-main\\.tmp-live\\t30_wall_300.dwg",
+    "saved": true,
+    "entities": [
+      {
+        "handle": "FD",
+        "object_name": "TDbWall",
+        "Height": 3000.0,
+        "HoleArea": "5.67",
+        "TotalWidth": 250.0
+      },
+      {
+        "handle": "174",
+        "object_name": "TDbOpening",
+        "Width": 900.0,
+        "Height": 2100.0
+      },
+      {
+        "handle": "17A",
+        "object_name": "TDbOpening",
+        "Width": 900.0,
+        "Height": 2100.0
+      },
+      {
+        "handle": "17B",
+        "object_name": "TDbOpening",
+        "Width": 900.0,
+        "Height": 2100.0
+      }
+    ]
+  },
+  "closed": {
+    "closed": "c:\\users\\administrator\\desktop\\tianzheng-ai-plugin-main\\.tmp-live\\t30_wall_300.dwg",
+    "saved": true
+  },
+  "opened": {
+    "name": "t30_wall_300.dwg",
+    "full_name": "C:\\Users\\Administrator\\Desktop\\TianZheng-ai-plugin-main\\.tmp-live\\t30_wall_300.dwg",
+    "owned": true,
+    "count": 4
+  },
+  "after": {
+    "full_name": "C:\\Users\\Administrator\\Desktop\\TianZheng-ai-plugin-main\\.tmp-live\\t30_wall_300.dwg",
+    "saved": true,
+    "entities": [
+      {
+        "handle": "FD",
+        "object_name": "TDbWall",
+        "Height": 3000.0,
+        "HoleArea": "5.67",
+        "TotalWidth": 250.0
+      },
+      {
+        "handle": "174",
+        "object_name": "TDbOpening",
+        "Width": 900.0,
+        "Height": 2100.0
+      },
+      {
+        "handle": "17A",
+        "object_name": "TDbOpening",
+        "Width": 900.0,
+        "Height": 2100.0
+      },
+      {
+        "handle": "17B",
+        "object_name": "TDbOpening",
+        "Width": 900.0,
+        "Height": 2100.0
+      }
+    ]
+  }
+}

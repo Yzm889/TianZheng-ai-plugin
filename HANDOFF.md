@@ -7,18 +7,27 @@
 
 ---
 
-## 2026-12-18 先看：兼容性更新
+## 2026-12-20 先看：兼容性更新及两个本机实机环境
 
-本仓库已接入 **T30-Arch V1.0 Build241231 + AutoCAD 2024（24.3）** 的贡献者反馈路径：显式墙宽、复制门窗 Width 回写、自定义轴网/点标注、车位新建/编号。**T30 与历史 V2.0 组合未在本机复测；这些报告保持贡献者证据。**
+本仓库已接入 **T30-Arch V1.0 Build241231 + AutoCAD 2024（24.3）** 的贡献者反馈路径：显式墙宽、复制门窗 Width 回写、自定义轴网/点标注、车位新建/编号。**该贡献者确切构建和 AutoLISP 调用结果仍是独立证据；本机另外实测的是 T20 V10.0 + AutoCAD 2022（2026-12-18）及 T30 V1.0公测版 + AutoCAD 2022（2026-12-20）。** 两个本机环境均直接调用仓库 Python 函数经 pywin32/COM，不是 MCP 协议层端到端；不可混为贡献者 T30-Arch V1.0 Build241231 + AutoCAD 2024 的结果。完整报告：[T30 公测版](docs/实测报告-T30V1.0公测-AutoCAD2022.md)、[T20 V10](docs/实测报告-T20V10-AutoCAD2022.md)。
 
-2026-12-18 本机真实运行的是 **T20天正建筑软件 V10.0 + AutoCAD 2022**。直接调用仓库 Python 函数经 pywin32/COM 测试了四条路径（**不是 MCP 协议层端到端，未验证保存重开**），完整数值、截图与边界见 [实测报告](docs/实测报告-T20V10-AutoCAD2022.md) 和 README 顶部：
+### 2026-12-20：T30 V1.0 公测版 + AutoCAD 2022
+
+- **墙宽：** 原生 `TGWALL` 居中直墙 `FD` 初始 `120/120/240`。`set_wall_width('FD',250)` 逐侧写 125、回读 `125/125/250`、Y 包围盒 ±120→±125；再写 200 得 `100/100/200` 与 ±100；一次 `_.U` 恢复 `125/125/250` 与 ±125，仍一个 `TDbWall`。不涵盖自动回滚、偏心/弧墙、批量命令。
+- **门窗：** T30 公测版真实桌面用 `Tgdoor` 点击放置默认 `900×2100` 原生门 `174`，源墙 `HoleArea=1.89`。`clone_from_template` 自动回写 Width 后副本 `17A` 读回 Width 900、墙面积 `3.78`；独立裸 COM `Copy` 的 `17B` 未刷新、墙仍 `3.78`；`refresh_opening_width('17B')` 返回 `verified=true` 后墙 `5.67`。保存、关闭、重开同图后仍 1 墙 3 门、各 Width 900/Height 2100、墙面积 `5.67`。自动工具的 `verified` 仍仅核对 Width PUT/Regen/回读，`HoleArea` 为测试独立读取。未涵盖窗/异形/整组复制/删除恢复。
+- **轴网：** 自建 6 条 DOTE LINE 成功；T30 公测版原生 `TAxisDim2p` 两方向也报选择无效，`native_ok=false`、原生计数 0（贡献者 T30 Build241231 + AutoCAD 2024 的原生对象结果仍保留，不是本机复现）。首次兼容回退实际创建 11 个实体，却因 `Regen` 后瞬时 RPC 拒绝统计读被误报失败。已修 `axis_grid._plain_axis_counts_when_ready`：仅对瞬时 COM 忙错误有限退避重试读取，不重画。最终代码在新图两方向均 `fallback.ok=true/errors=[]`；整体 `ok=true, annotation_fallback_ok_count=2, annotation_native_ok_count=0`，新增回退 `TEXT 10 / CIRCLE 6 / LINE 6`，加 6 条轴线共 28 实体。它是普通 AutoCAD 标注，`verified_by="plain_compat"`，不是原生轴号或尺寸。
+- **车位：** `TParkingSpace`、`TParkingNumber` 可用，`TParkingNumber_C` 缺失；`create_parking_spaces` 新增 `POLYLINE×12` + `BLOCKREFERENCE×12`（0→24，2.04 s）；最终 `number_parking_spaces` 用 `TParkingNumber` 一次投递成功，新增 `TDBTEXT×12`（24→36，2.92 s），查询到 12 个 `PKNG-SIGN` 层文字实体。未程序化读编号字符串或验证起始序号，未重开停车图。
+
+本轮离线 `python/tests/test_t30_feedback.py` 为 **51 passed、9 subtests**；全量 `python/tests` **226 passed、89 subtests**（21.31 s），`compileall` 通过。T30 实机强化了 transient `doc.Name`/Regen 后 RPC 忙的错误处理回归。证据 JSON/截图保存在 `docs/evidence/t30_*`，原始可丢弃测试进程与依赖在交付前清理。不要提交 `.tmp-*`。
+
+### 2026-12-18：T20 V10.0 + AutoCAD 2022（保留的上一轮证据）
 
 - **墙宽：** `get_wall_width('FC')` 经修复后的原始 COM GET 读到 120/120/240；`set_wall_width('FC',220)` 逐侧写 110 并回读，总宽 220，包围盒 Y ±120→±110，实体数仍 1；一次 `_.U` 恢复 120/120/240 和 ±120。早期进程内 AutoLISP 探针（句柄 `2CE`）还观察到中间态 100/120/220。任意失败自动回滚、偏心/弧墙、`TWallThick_C` 未实测。
 - **门窗开洞：** 真实 `MC` 建原生门 `173`（1120×2100，墙 `HoleArea=2.35`）。`clone_from_template` 副本 `174` 自动刷新 `verified=1`，Width 回读 1120，宿主墙 `HoleArea=4.70`。另用裸 `Copy` 的 `175` 宽度虽为 1120，但宿主仍 4.70；`refresh_opening_width('175')` 返回 `verified=true` 后宿主洞面积 7.06。工具的常规 `verified` 仍只核对 Width；窗、异形、`build_plan` 全流程、删除恢复、失败回滚未实测。
 - **轴网：** `create_custom_axis_grid` 创建并回读 8 条 `DOTE` LINE。T20 上原生 `TAxisDim2p` 两方向均失败，历史为“选择无效, 重新选择!”。默认 `plain_fallback=True` 随后在 `T20-AXIS-COMPAT` 层创建并逐项回读普通 TEXT/CIRCLE/LINE 共 14/8/8；文本为 1–4、A–D、间距 6000×3、5000×3。整体 `ok=true` 只表示兼容标注完成，`native_ok=false`、原生计数 0；不是天正轴号/尺寸对象。独立 `annotate_axis_span`/`annotate_single_axis` 仍仅原生，未在 T20 跑通。
 - **车位：** `create_parking_spaces` 在 30000 mm 样本新增 12 个 POLYLINE 和 12 个 BLOCKREFERENCE（0→24）；`number_parking_spaces` 探测到 `TParkingNumber`，新增 12 个 `TDBTEXT`（24→36，2.48 s），查询到 `PKNG-SIGN` 层句柄 `132`–`13D`。没有提取编号文字或验证 `_C` 变体。
 
-离线 `python/tests/test_t30_feedback.py` 为 **50 passed、9 subtests**；全量 **225 passed、89 subtests**。实机暴露并修复了 raw COM GET 标志、`AcDbLine` 类型归一、瞬态 `doc.Name` 读取、T20 命令名及 `PostCommand` 静默未执行等问题，详见 CHANGELOG。接手后优先补真实失败回滚、保存重开、其他构建/门窗/轴网原生路径以及真正 MCP 协议端到端；不要把兼容标注当作原生天正对象。
+该轮曾为 50/225 tests；加入 T30 公测轴网回退读取回归后当前为上面的 51/226。实机暴露并修复了 raw COM GET 标志、`AcDbLine` 类型归一、瞬态 `doc.Name` 读取、Regen 后瞬态 RPC 忙、T20 命令名及 `PostCommand` 静默未执行等问题，详见 CHANGELOG。接手后优先补真实失败回滚、其他构建/门窗/轴网原生路径以及真正 MCP 协议端到端；不要把兼容标注当作原生天正对象。
 
 ---
 

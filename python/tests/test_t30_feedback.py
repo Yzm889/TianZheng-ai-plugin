@@ -601,6 +601,35 @@ class AxisDrawingTests(unittest.TestCase):
         self.assertEqual(drawn["document"], "")
         self.assertEqual(compat["document"], "")
 
+    def test_transient_rpc_rejection_after_regen_retries_readback_without_redrawing(self):
+        class BusyRead(Exception):
+            hresult = -2147418111
+
+        class BusyAfterRegenSpace(FakeSpace):
+            @property
+            def Count(self):
+                if ("regen", 1) in self.doc.events and self.doc.busy_reads > 0:
+                    self.doc.busy_reads -= 1
+                    raise BusyRead("Call was rejected by callee")
+                return len(self.items)
+
+        doc = FakeCadDoc()
+        doc.busy_reads = 2
+        doc.ModelSpace = BusyAfterRegenSpace(doc)
+        doc.Layers.Add(axis_grid.PLAIN_AXIS_LAYER)
+        g = axis_grid.build_axis_geometry(x_spacings=[6000] * 2, y_spacings=[5000] * 2)
+        with mock.patch.object(axis_grid, "_active_document", return_value=doc), \
+             mock.patch.object(axis_grid.time, "sleep") as sleep:
+            out = axis_grid._draw_plain_axis_annotations_impl(g, "vertical")
+        self.assertTrue(out["ok"], out)
+        self.assertEqual(out["errors"], [])
+        self.assertEqual(out["after_counts"], out["expected_type_counts"])
+        self.assertEqual((out["created_count"], out["attempted_count"]), (11, 11))
+        self.assertEqual(len(doc.added), 11)
+        self.assertEqual(sleep.call_count, 2)
+        self.assertEqual(sleep.call_args.args, (0.25,))
+        self.assertEqual(doc.busy_reads, 0)
+
 
 class TianzhengPointCommandTests(unittest.TestCase):
     def test_axis_span_input_order_and_label_check(self):

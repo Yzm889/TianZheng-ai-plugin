@@ -1,0 +1,642 @@
+{
+  "ok": false,
+  "attempted_count": 6,
+  "created_count": 6,
+  "failed_count": 0,
+  "partial": true,
+  "axes": [
+    {
+      "index": 0,
+      "kind": "vertical",
+      "offset": 0.0,
+      "ok": true,
+      "handle": "E8",
+      "layer": "DOTE",
+      "start": [
+        0.0,
+        0.0
+      ],
+      "end": [
+        0.0,
+        15000.0
+      ]
+    },
+    {
+      "index": 1,
+      "kind": "vertical",
+      "offset": 12000.0,
+      "ok": true,
+      "handle": "E9",
+      "layer": "DOTE",
+      "start": [
+        12000.0,
+        0.0
+      ],
+      "end": [
+        12000.0,
+        15000.0
+      ]
+    },
+    {
+      "index": 2,
+      "kind": "vertical",
+      "offset": 24000.0,
+      "ok": true,
+      "handle": "EA",
+      "layer": "DOTE",
+      "start": [
+        24000.0,
+        0.0
+      ],
+      "end": [
+        24000.0,
+        15000.0
+      ]
+    },
+    {
+      "index": 3,
+      "kind": "horizontal",
+      "offset": 0.0,
+      "ok": true,
+      "handle": "EB",
+      "layer": "DOTE",
+      "start": [
+        0.0,
+        0.0
+      ],
+      "end": [
+        24000.0,
+        0.0
+      ]
+    },
+    {
+      "index": 4,
+      "kind": "horizontal",
+      "offset": 9000.0,
+      "ok": true,
+      "handle": "EC",
+      "layer": "DOTE",
+      "start": [
+        0.0,
+        9000.0
+      ],
+      "end": [
+        24000.0,
+        9000.0
+      ]
+    },
+    {
+      "index": 5,
+      "kind": "horizontal",
+      "offset": 15000.0,
+      "ok": true,
+      "handle": "ED",
+      "layer": "DOTE",
+      "start": [
+        0.0,
+        15000.0
+      ],
+      "end": [
+        24000.0,
+        15000.0
+      ]
+    }
+  ],
+  "errors": [],
+  "layer": "DOTE",
+  "layer_created": false,
+  "regen_ok": true,
+  "dote_lines_before": 0,
+  "dote_lines_after": 6,
+  "dote_lines_delta": 6,
+  "document": "t30_axis_rawgrid.dwg",
+  "geometry": {
+    "bounds": [
+      0.0,
+      0.0,
+      24000.0,
+      15000.0
+    ],
+    "x_offsets": [
+      0.0,
+      12000.0,
+      24000.0
+    ],
+    "y_offsets": [
+      0.0,
+      9000.0,
+      15000.0
+    ],
+    "axis_count": 6
+  },
+  "annotations": [
+    {
+      "success": false,
+      "command": "TAxisDim2p",
+      "inputs": [
+        "0,7500",
+        "24000,7500",
+        ""
+      ],
+      "sent_payload": "TAxisDim2p\\n0,7500\\n24000,7500\\n\\n",
+      "verify_type": "TCH_AXIS_LABEL",
+      "verify_mode": "entity_type",
+      "mode": "async",
+      "dispatch_attempts": 1,
+      "dispatch_accepted": true,
+      "counts": {
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "model_space_before": 6,
+        "model_space_after": 6
+      },
+      "type_deltas": {},
+      "elapsed_seconds": 22.55,
+      "last_prompt": "命令: *取消*",
+      "document": "t30_axis_rawgrid.dwg",
+      "ui_dismissed": [],
+      "command_terminated": {
+        "attempts": 1,
+        "quiescent": true,
+        "method": "PostMessage->637 windows"
+      },
+      "ui_before": {
+        "blocking_dialogs": [],
+        "panels": [
+          "自定义工具栏",
+          "调整工具",
+          "常用快捷功能2",
+          "常用图层快捷工具",
+          "常用快捷功能1"
+        ]
+      },
+      "ui_after": {
+        "blocking_dialogs": [],
+        "panels": [
+          "自定义工具栏",
+          "调整工具",
+          "常用快捷功能2",
+          "常用图层快捷工具",
+          "常用快捷功能1"
+        ]
+      },
+      "diagnosis": "The command was cancelled, so the input sequence does not match what this Tianzheng build expects. Adjust the number/order of inputs (see run results). Nothing was added to ModelSpace. Most likely the Tianzheng panel stayed open (it needs the mouse or a different input sequence), or the input sequence was rejected. Compare 'sent_payload' with 'last_prompt'.",
+      "dispatch_rounds": 1,
+      "ok": false,
+      "input_note": "首轴点、末轴点、回车结束排除选择；等待类型增量校验。",
+      "direction": "vertical",
+      "start_point": "0,7500",
+      "end_point": "24000,7500",
+      "native_ok": false,
+      "fallback": {
+        "ok": false,
+        "success": false,
+        "verified": false,
+        "fallback": true,
+        "command": "PLAIN_AXIS_FALLBACK",
+        "mode": "plain_compat",
+        "direction": "vertical",
+        "layer": "T20-AXIS-COMPAT",
+        "layer_created": true,
+        "attempted_count": 11,
+        "created_count": 11,
+        "failed_count": 0,
+        "partial": false,
+        "items": [
+          {
+            "kind": "CIRCLE",
+            "ok": true,
+            "handle": "EF",
+            "layer": "T20-AXIS-COMPAT",
+            "center": [
+              0.0,
+              -750.0
+            ],
+            "radius": 400.0,
+            "role": "axis_bubble"
+          },
+          {
+            "kind": "TEXT",
+            "ok": true,
+            "handle": "F0",
+            "layer": "T20-AXIS-COMPAT",
+            "position": [
+              -90.0,
+              -900.0
+            ],
+            "height": 300.0,
+            "role": "axis_label",
+            "text": "1"
+          },
+          {
+            "kind": "LINE",
+            "ok": true,
+            "handle": "F1",
+            "layer": "T20-AXIS-COMPAT",
+            "start": [
+              0.0,
+              0.0
+            ],
+            "end": [
+              0.0,
+              -350.0
+            ],
+            "role": "bubble_leader"
+          },
+          {
+            "kind": "CIRCLE",
+            "ok": true,
+            "handle": "F2",
+            "layer": "T20-AXIS-COMPAT",
+            "center": [
+              12000.0,
+              -750.0
+            ],
+            "radius": 400.0,
+            "role": "axis_bubble"
+          },
+          {
+            "kind": "TEXT",
+            "ok": true,
+            "handle": "F3",
+            "layer": "T20-AXIS-COMPAT",
+            "position": [
+              11910.0,
+              -900.0
+            ],
+            "height": 300.0,
+            "role": "axis_label",
+            "text": "2"
+          },
+          {
+            "kind": "LINE",
+            "ok": true,
+            "handle": "F4",
+            "layer": "T20-AXIS-COMPAT",
+            "start": [
+              12000.0,
+              0.0
+            ],
+            "end": [
+              12000.0,
+              -350.0
+            ],
+            "role": "bubble_leader"
+          },
+          {
+            "kind": "CIRCLE",
+            "ok": true,
+            "handle": "F5",
+            "layer": "T20-AXIS-COMPAT",
+            "center": [
+              24000.0,
+              -750.0
+            ],
+            "radius": 400.0,
+            "role": "axis_bubble"
+          },
+          {
+            "kind": "TEXT",
+            "ok": true,
+            "handle": "F6",
+            "layer": "T20-AXIS-COMPAT",
+            "position": [
+              23910.0,
+              -900.0
+            ],
+            "height": 300.0,
+            "role": "axis_label",
+            "text": "3"
+          },
+          {
+            "kind": "LINE",
+            "ok": true,
+            "handle": "F7",
+            "layer": "T20-AXIS-COMPAT",
+            "start": [
+              24000.0,
+              0.0
+            ],
+            "end": [
+              24000.0,
+              -350.0
+            ],
+            "role": "bubble_leader"
+          },
+          {
+            "kind": "TEXT",
+            "ok": true,
+            "handle": "F8",
+            "layer": "T20-AXIS-COMPAT",
+            "position": [
+              5550.0,
+              15650.0
+            ],
+            "height": 300.0,
+            "role": "span_text",
+            "span": [
+              12000.0
+            ],
+            "text": "12000"
+          },
+          {
+            "kind": "TEXT",
+            "ok": true,
+            "handle": "F9",
+            "layer": "T20-AXIS-COMPAT",
+            "position": [
+              17550.0,
+              15650.0
+            ],
+            "height": 300.0,
+            "role": "span_text",
+            "span": [
+              12000.0
+            ],
+            "text": "12000"
+          }
+        ],
+        "errors": [
+          "写入后统计兼容标注失败：com_error: (-2147418111, '被呼叫方拒绝接收呼叫。', None, None)"
+        ],
+        "expected_type_counts": {
+          "TEXT": 5,
+          "CIRCLE": 3,
+          "LINE": 3
+        },
+        "before_counts": {
+          "TEXT": 0,
+          "CIRCLE": 0,
+          "LINE": 0
+        },
+        "after_counts": null,
+        "type_deltas": null,
+        "regen_ok": true,
+        "document": "",
+        "note": "纯 AutoCAD 文字/圆/线兼容标注，不创建 TCH_AXIS_LABEL；不替代原生天正标注的全部语义。"
+      }
+    },
+    {
+      "success": true,
+      "command": "TAxisDim2p",
+      "inputs": [
+        "12000,0",
+        "12000,15000",
+        ""
+      ],
+      "sent_payload": "TAxisDim2p\\n12000,0\\n12000,15000\\n\\n",
+      "verify_type": "TCH_AXIS_LABEL",
+      "verify_mode": "entity_type",
+      "mode": "async",
+      "dispatch_attempts": 1,
+      "dispatch_accepted": true,
+      "counts": {
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "model_space_before": 17,
+        "model_space_after": 17
+      },
+      "type_deltas": {},
+      "elapsed_seconds": 22.66,
+      "last_prompt": "命令: *取消*",
+      "document": "t30_axis_rawgrid.dwg",
+      "ui_dismissed": [],
+      "command_terminated": {
+        "attempts": 1,
+        "quiescent": true,
+        "method": "PostMessage->637 windows"
+      },
+      "ui_before": {
+        "blocking_dialogs": [],
+        "panels": [
+          "自定义工具栏",
+          "调整工具",
+          "常用快捷功能2",
+          "常用图层快捷工具",
+          "常用快捷功能1"
+        ]
+      },
+      "ui_after": {
+        "blocking_dialogs": [],
+        "panels": [
+          "自定义工具栏",
+          "调整工具",
+          "常用快捷功能2",
+          "常用图层快捷工具",
+          "常用快捷功能1"
+        ]
+      },
+      "diagnosis": "The command was cancelled, so the input sequence does not match what this Tianzheng build expects. Adjust the number/order of inputs (see run results). Nothing was added to ModelSpace. Most likely the Tianzheng panel stayed open (it needs the mouse or a different input sequence), or the input sequence was rejected. Compare 'sent_payload' with 'last_prompt'.",
+      "dispatch_rounds": 1,
+      "ok": true,
+      "input_note": "首轴点、末轴点、回车结束排除选择；等待类型增量校验。",
+      "direction": "horizontal",
+      "start_point": "12000,0",
+      "end_point": "12000,15000",
+      "native_ok": false,
+      "fallback": {
+        "ok": true,
+        "success": true,
+        "verified": true,
+        "fallback": true,
+        "command": "PLAIN_AXIS_FALLBACK",
+        "mode": "plain_compat",
+        "direction": "horizontal",
+        "layer": "T20-AXIS-COMPAT",
+        "layer_created": false,
+        "attempted_count": 11,
+        "created_count": 11,
+        "failed_count": 0,
+        "partial": false,
+        "items": [
+          {
+            "kind": "CIRCLE",
+            "ok": true,
+            "handle": "FA",
+            "layer": "T20-AXIS-COMPAT",
+            "center": [
+              -750.0,
+              0.0
+            ],
+            "radius": 400.0,
+            "role": "axis_bubble"
+          },
+          {
+            "kind": "TEXT",
+            "ok": true,
+            "handle": "FB",
+            "layer": "T20-AXIS-COMPAT",
+            "position": [
+              -840.0,
+              -150.0
+            ],
+            "height": 300.0,
+            "role": "axis_label",
+            "text": "A"
+          },
+          {
+            "kind": "LINE",
+            "ok": true,
+            "handle": "FC",
+            "layer": "T20-AXIS-COMPAT",
+            "start": [
+              0.0,
+              0.0
+            ],
+            "end": [
+              -350.0,
+              0.0
+            ],
+            "role": "bubble_leader"
+          },
+          {
+            "kind": "CIRCLE",
+            "ok": true,
+            "handle": "FD",
+            "layer": "T20-AXIS-COMPAT",
+            "center": [
+              -750.0,
+              9000.0
+            ],
+            "radius": 400.0,
+            "role": "axis_bubble"
+          },
+          {
+            "kind": "TEXT",
+            "ok": true,
+            "handle": "FE",
+            "layer": "T20-AXIS-COMPAT",
+            "position": [
+              -840.0,
+              8850.0
+            ],
+            "height": 300.0,
+            "role": "axis_label",
+            "text": "B"
+          },
+          {
+            "kind": "LINE",
+            "ok": true,
+            "handle": "FF",
+            "layer": "T20-AXIS-COMPAT",
+            "start": [
+              0.0,
+              9000.0
+            ],
+            "end": [
+              -350.0,
+              9000.0
+            ],
+            "role": "bubble_leader"
+          },
+          {
+            "kind": "CIRCLE",
+            "ok": true,
+            "handle": "100",
+            "layer": "T20-AXIS-COMPAT",
+            "center": [
+              -750.0,
+              15000.0
+            ],
+            "radius": 400.0,
+            "role": "axis_bubble"
+          },
+          {
+            "kind": "TEXT",
+            "ok": true,
+            "handle": "101",
+            "layer": "T20-AXIS-COMPAT",
+            "position": [
+              -840.0,
+              14850.0
+            ],
+            "height": 300.0,
+            "role": "axis_label",
+            "text": "C"
+          },
+          {
+            "kind": "LINE",
+            "ok": true,
+            "handle": "102",
+            "layer": "T20-AXIS-COMPAT",
+            "start": [
+              0.0,
+              15000.0
+            ],
+            "end": [
+              -350.0,
+              15000.0
+            ],
+            "role": "bubble_leader"
+          },
+          {
+            "kind": "TEXT",
+            "ok": true,
+            "handle": "103",
+            "layer": "T20-AXIS-COMPAT",
+            "position": [
+              23990.0,
+              4350.0
+            ],
+            "height": 300.0,
+            "role": "span_text",
+            "span": [
+              9000.0
+            ],
+            "text": "9000"
+          },
+          {
+            "kind": "TEXT",
+            "ok": true,
+            "handle": "104",
+            "layer": "T20-AXIS-COMPAT",
+            "position": [
+              23990.0,
+              11850.0
+            ],
+            "height": 300.0,
+            "role": "span_text",
+            "span": [
+              6000.0
+            ],
+            "text": "6000"
+          }
+        ],
+        "errors": [],
+        "expected_type_counts": {
+          "TEXT": 5,
+          "CIRCLE": 3,
+          "LINE": 3
+        },
+        "before_counts": {
+          "TEXT": 5,
+          "CIRCLE": 3,
+          "LINE": 3
+        },
+        "after_counts": {
+          "TEXT": 10,
+          "CIRCLE": 6,
+          "LINE": 6
+        },
+        "type_deltas": {
+          "TEXT": 5,
+          "CIRCLE": 3,
+          "LINE": 3
+        },
+        "regen_ok": true,
+        "document": "t30_axis_rawgrid.dwg",
+        "note": "纯 AutoCAD 文字/圆/线兼容标注，不创建 TCH_AXIS_LABEL；不替代原生天正标注的全部语义。"
+      },
+      "verified_by": "plain_compat"
+    }
+  ],
+  "annotation_requested": true,
+  "annotation_ok_count": 1,
+  "annotation_native_ok_count": 0,
+  "annotation_fallback_ok_count": 1,
+  "plain_fallback_requested": true,
+  "annotation_incomplete": true,
+  "error": "轴线已创建，但以下方向的TAxisDim2p 及其普通图元兼容标注均未通过校验：vertical。"
+}

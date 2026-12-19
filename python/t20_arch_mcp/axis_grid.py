@@ -6,9 +6,13 @@
 from __future__ import annotations
 
 import math
+import time
 from typing import Any
 
-from .acad_conn import AcadError, _active_document, _com, allow_foreign_document, is_owned_document
+from .acad_conn import (
+    AcadError, _active_document, _com, allow_foreign_document,
+    is_busy_error, is_owned_document,
+)
 
 
 PLAIN_AXIS_LAYER = "T20-AXIS-COMPAT"
@@ -268,6 +272,23 @@ def _plain_axis_counts(doc: Any, layer: str) -> dict[str, int]:
     return counts
 
 
+def _plain_axis_counts_when_ready(doc: Any, layer: str,
+                                  attempts: int = 20, delay: float = 0.25) -> dict[str, int]:
+    """Regen 后 AutoCAD 可能短暂 RPC_E_CALL_REJECTED；只重试读取，不重画图元。"""
+    last: BaseException | None = None
+    for _ in range(attempts):
+        try:
+            return _plain_axis_counts(doc, layer)
+        except Exception as exc:  # noqa: BLE001
+            if not is_busy_error(exc):
+                raise
+            last = exc
+            time.sleep(delay)
+    raise AcadError(
+        f"AutoCAD 在兼容标注 Regen 后持续忙碌，{attempts * delay:.2f}s 内未返回图元统计：{last}"
+    )
+
+
 def _draw_plain_axis_annotations_impl(geometry: dict[str, Any], direction: str) -> dict[str, Any]:
     """兼容层：用普通 AutoCAD TEXT/CIRCLE/LINE 画轴号气泡、引线与跨距文字。
 
@@ -374,7 +395,7 @@ def _draw_plain_axis_annotations_impl(geometry: dict[str, Any], direction: str) 
     except Exception:  # noqa: BLE001
         regen_ok = False
     try:
-        after = _plain_axis_counts(doc, layer)
+        after = _plain_axis_counts_when_ready(doc, layer)
     except Exception as exc:  # noqa: BLE001
         after = None
         errors.append(f"写入后统计兼容标注失败：{type(exc).__name__}: {exc}")
