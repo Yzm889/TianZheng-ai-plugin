@@ -174,7 +174,11 @@ def export_dxf(path: str | None = None) -> dict[str, Any]:
     """
     import os
 
-    def _export(doc=None) -> dict[str, Any]:
+    def _export() -> dict[str, Any]:
+        # local fix (2026-12-19): _com() does not inject the active document;
+        # the old code relied on `doc=None` and crashed with
+        # "'NoneType' object has no attribute 'SaveAs'".
+        doc = _active_document()
         target = path
         if not target:
             try:
@@ -183,8 +187,10 @@ def export_dxf(path: str | None = None) -> dict[str, Any]:
                 base = "drawing"
             target = os.path.join(os.path.expanduser("~"), base + ".dxf")
         os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
-        # 16 = ac2018/最高 DXF 版本
-        doc.SaveAs(target, 16)
+        # local fix (2026-12-19): 16 is not an AcSaveAsType value and AutoCAD 2023
+        # answers "参数无效" / invalid argument. From the registered type library:
+        # ac2018_dxf = 65 (ac2013_dxf = 61, ac2010_dxf = 49, ...).
+        doc.SaveAs(target, 65)
         return {
             "ok": os.path.exists(target),
             "path": target,

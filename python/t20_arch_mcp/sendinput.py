@@ -85,6 +85,7 @@ def focus_window(hwnd: int) -> bool:
         return False
 
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    ok = False
     try:
         fg = user32.GetForegroundWindow()
         fg_thread = user32.GetWindowThreadProcessId(fg, None)
@@ -98,9 +99,42 @@ def focus_window(hwnd: int) -> bool:
         finally:
             if attached:
                 user32.AttachThreadInput(fg_thread, my_thread, False)
-        return ok
     except Exception:
-        return False
+        ok = False
+    if ok or is_foreground(hwnd):
+        return True
+
+    # local fix (2026-12-19, measured on AutoCAD 2023 + T20-Arch V10): when the
+    # user has just typed in another app (WeChat, the chat client, ...) even the
+    # AttachThreadInput trick above can be refused.  A synthetic Alt tap puts
+    # this process back on the "last input" list and the next
+    # SetForegroundWindow is allowed (same mechanism as Alt+Tab).  The
+    # minimise/restore fallback is only reached inside allow_focus_steal().
+    try:
+        user32.keybd_event(0x12, 0, 0, 0)   # VK_MENU down
+        user32.keybd_event(0x12, 0, 2, 0)   # VK_MENU up
+        time.sleep(0.05)
+        if user32.SetForegroundWindow(wintypes.HWND(hwnd)):
+            return True
+    except Exception:
+        pass
+    try:
+        user32.ShowWindow(wintypes.HWND(hwnd), 6)   # SW_MINIMIZE
+        time.sleep(0.15)
+        user32.ShowWindow(wintypes.HWND(hwnd), 9)   # SW_RESTORE
+        time.sleep(0.15)
+        if user32.SetForegroundWindow(wintypes.HWND(hwnd)):
+            return True
+    except Exception:
+        pass
+    try:
+        user32.SwitchToThisWindow(wintypes.HWND(hwnd), True)
+        time.sleep(0.15)
+        if is_foreground(hwnd):
+            return True
+    except Exception:
+        pass
+    return False
 
 
 def allow_focus_steal() -> bool:
@@ -215,8 +249,20 @@ def click(x: int, y: int, settle: float = 0.15) -> None:
     # Absolute coordinates require normalising to 0..65535.
     guard_foreground()
     w, h = screen_size()
-    nx = int(x * 65535 / max(w - 1, 1))
-    ny = int(y * 65535 / max(h - 1, 1))
+    # local fix (2026-12-19): the move below carries MOUSEEVENTF_VIRTUALDESK
+    # (0x4000), so Windows normalises against the WHOLE virtual desktop.  On a
+    # dual-monitor box (virtual x=-3840..3840, 7680x2786) normalising by the
+    # primary SM_CXSCREEN/SM_CYSCREEN sent every click to the other monitor.
+    vx = int(user32.GetSystemMetrics(76))   # SM_XVIRTUALSCREEN
+    vy = int(user32.GetSystemMetrics(77))   # SM_YVIRTUALSCREEN
+    vw = int(user32.GetSystemMetrics(78))   # SM_CXVIRTUALSCREEN
+    vh = int(user32.GetSystemMetrics(79))   # SM_CYVIRTUALSCREEN
+    if vw > 0 and vh > 0:
+        nx = max(0, min(65535, int((x - vx) * 65535 / max(vw - 1, 1))))
+        ny = max(0, min(65535, int((y - vy) * 65535 / max(vh - 1, 1))))
+    else:
+        nx = max(0, min(65535, int(x * 65535 / max(w - 1, 1))))
+        ny = max(0, min(65535, int(y * 65535 / max(h - 1, 1))))
     move = _INPUT()
     move.type = INPUT_MOUSE
     move.mi = _MOUSEINPUT(nx, ny, 0, MOUSEEVENTF_MOVE | 0x8000 | 0x4000, 0, None)

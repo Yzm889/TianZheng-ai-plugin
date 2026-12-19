@@ -153,6 +153,28 @@ def view_state(doc: Any, view_hwnd: int) -> dict[str, Any]:
     except Exception:
         centre, view_height_units = None, None
 
+    # local fix (2026-12-19, AutoCAD 2023 + T20-Arch V10): after ZOOM Extents the
+    # ActiveViewport object can be stale -- measured centre (25708, 22590) /
+    # height 48284 while VIEWCTR/VIEWSIZE said (885.9, 147.9) / 1509.3 and the
+    # screen matched the variables.  Cross-check both and take the variables
+    # when the viewport numbers are far away from them.
+    try:
+        var_centre = _as_pair(doc.GetVariable("VIEWCTR"))
+        var_height = float(doc.GetVariable("VIEWSIZE"))
+    except Exception:
+        var_centre, var_height = None, None
+    if var_centre and var_height and var_height > 0:
+        if centre and view_height_units and view_height_units > 0:
+            tol = 0.05 * var_height
+            if (abs(var_centre[0] - centre[0]) > tol
+                    or abs(var_centre[1] - centre[1]) > tol
+                    or abs(var_height - view_height_units) > tol):
+                centre, view_height_units = var_centre, var_height
+                source = "VIEWCTR(fallback: ActiveViewport stale)"
+        else:
+            centre, view_height_units = var_centre, var_height
+            source = "VIEWCTR"
+
     if not centre or not view_height_units or view_height_units <= 0:
         return {}
 

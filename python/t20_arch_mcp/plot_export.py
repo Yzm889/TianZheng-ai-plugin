@@ -143,6 +143,17 @@ def _export_impl(spec: dict[str, Any]) -> dict[str, Any]:
         raise AcadError(f"目标文件已存在：{path}（传 overwrite=true 覆盖）")
 
     doc = _active_document()
+    # local fix (2026-12-19, AutoCAD 2023 + T20-Arch V10): with background
+    # plotting on, PlotToFile spawns a second `acad.exe -pl -b BGPlot.scr`
+    # process. On this machine that helper hung on a popup window and never
+    # wrote the PDF (90 s timeout). Force foreground plotting for this call
+    # and restore the previous value after.
+    prev_backgroundplot = None
+    try:
+        prev_backgroundplot = doc.GetVariable("BACKGROUNDPLOT")
+        doc.SetVariable("BACKGROUNDPLOT", 0)
+    except Exception:
+        prev_backgroundplot = None
     lay = doc.ActiveLayout
 
     names: list[str] = []
@@ -176,6 +187,11 @@ def _export_impl(spec: dict[str, Any]) -> dict[str, Any]:
     call_with_retry(lambda: doc.Plot.PlotToFile(path, config), attempts=8, delay=1.0,
                     label="PlotToFile")
     waited = wait_for_file(path, timeout=float(spec.get("timeout", 60.0)))
+    if prev_backgroundplot is not None:
+        try:
+            doc.SetVariable("BACKGROUNDPLOT", prev_backgroundplot)
+        except Exception:
+            pass
     if not waited["exists"]:
         raise AcadError(
             f"PlotToFile 已返回，但 {int(waited['waited_ms'])} ms 内没有生成文件：{path}"

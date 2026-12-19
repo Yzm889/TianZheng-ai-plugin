@@ -337,8 +337,7 @@ def probe_pick(handle: str, grid: int = 5, settle: float = 0.3) -> dict[str, Any
     if not gui_enabled():
         raise acad_conn.AcadError(
             f"宿主没有桌面控制能力（{GUI_ENV} 未开启）。这条命令需要真实鼠标点选。")
-    app = acad_conn._attach_app()
-    hwnd = _hwnd_of(app)
+    hwnd = _hwnd_via_com()
     plan = acad_conn._com(_candidates_impl,
                           {"hwnd": hwnd, "handle": str(handle), "grid": int(grid)},
                           timeout=90)
@@ -378,6 +377,14 @@ def _hwnd_of(app: Any) -> int:
         raise acad_conn.AcadError(f"拿不到 AutoCAD 主窗口句柄：{exc}") from exc
 
 
+def _hwnd_via_com() -> int:
+    """local fix (2026-12-19): MCP tool handlers run on a thread without a COM
+    apartment, where a direct acad_conn._attach_app() fails with
+    "尚未调用 CoInitialize".  Attach through the acad_conn COM worker instead
+    and only bring the integer HWND back."""
+    return int(acad_conn._com(lambda: _hwnd_of(acad_conn._attach_app()), timeout=60))
+
+
 def _pid_of(hwnd: int) -> int:
     try:
         import ctypes
@@ -396,8 +403,7 @@ def click_targets(handles: list[str], points: list[list[float]] | None = None,
     if not gui_enabled():
         raise acad_conn.AcadError(
             f"宿主没有桌面控制能力（{GUI_ENV} 未开启）。这条命令需要真实鼠标点选。")
-    app = acad_conn._attach_app()
-    hwnd = _hwnd_of(app)
+    hwnd = _hwnd_via_com()
     pid = _pid_of(hwnd)
     picks = [{"handle": h} for h in handles] + [{"world": p} for p in (points or [])]
     found = acad_conn._com(_lookup, handles) if handles else {}
@@ -498,8 +504,7 @@ def run_select_command(command: str, handles: list[str],
     if not command.strip():
         raise acad_conn.AcadError("command 不能为空")
 
-    app = acad_conn._attach_app()
-    hwnd = _hwnd_of(app)
+    hwnd = _hwnd_via_com()
     pid = _pid_of(hwnd)
     picks = ([{"handle": h} for h in handles]
              + [{"world": p} for p in (points or [])]
