@@ -372,13 +372,29 @@ class FakeLayerTable:
     def __init__(self, doc):
         self.doc = doc
         self.names = {"0"}
+        self.item_attempts = 0
+        self.add_attempts = 0
+        self.fail_busy_item = False
+        self.fail_busy_add = False
 
     def Item(self, name):
+        self.item_attempts += 1
+        if self.fail_busy_item:
+            self.fail_busy_item = False
+            exc = RuntimeError("layer table is busy")
+            exc.hresult = -2147418111
+            raise exc
         if name not in self.names:
             raise KeyError(name)
         return name
 
     def Add(self, name):
+        self.add_attempts += 1
+        if self.fail_busy_add:
+            self.fail_busy_add = False
+            exc = RuntimeError("layer add is busy")
+            exc.hresult = -2147418111
+            raise exc
         self.names.add(name)
         return name
 
@@ -391,6 +407,11 @@ class FakeSpace(FakeItems):
     def AddLine(self, start, end):
         attempt = len(self.doc.add_attempts) + 1
         self.doc.add_attempts.append(attempt)
+        if getattr(self.doc, "busy_add_times", 0) > 0:
+            self.doc.busy_add_times -= 1
+            exc = RuntimeError("AddLine is busy")
+            exc.hresult = -2147418111
+            raise exc
         if self.doc.fail_on_add == attempt:
             raise RuntimeError("AddLine rejected")
         line = FakeLine(start, end)
@@ -453,6 +474,97 @@ class AxisDrawingTests(unittest.TestCase):
         self.assertEqual(self.doc.events, [("regen", 1)])
         self.assertEqual(self.doc.added[0].start, (0.0, 0.0, 0.0))
         self.assertEqual(self.doc.added[0].end, (0.0, 15000.0, 0.0))
+
+    def test_transient_busy_layer_lookup_and_add_are_retried(self):
+        self.doc.Layers.fail_busy_item = True
+        self.doc.Layers.fail_busy_add = True
+        g = axis_grid.build_axis_geometry(x_offsets=[0, 6000], y_offsets=[0, 5000])
+        with mock.patch("t20_arch_mcp.axis_grid.time.sleep"):
+            out = axis_grid._draw_axes_impl(g["segments"])
+        self.assertTrue(out["ok"], out)
+        self.assertTrue(out["layer_created"])
+        self.assertEqual(out["created_count"], 4)
+        self.assertEqual(self.doc.Layers.item_attempts, 3)
+        self.assertEqual(self.doc.Layers.add_attempts, 2)
+
+    def test_transient_busy_addline_is_retried_without_partial_failure(self):
+        self.doc.busy_add_times = 1
+        g = axis_grid.build_axis_geometry(x_offsets=[0, 6000], y_offsets=[0, 5000])
+        with mock.patch("t20_arch_mcp.axis_grid.time.sleep"):
+            out = axis_grid._draw_axes_impl(g["segments"])
+        self.assertTrue(out["ok"], out)
+        self.assertFalse(out["partial"])
+        self.assertEqual(out["created_count"], 4)
+        self.assertEqual(len(self.doc.added), 4)
+        self.assertEqual(len(self.doc.add_attempts), 5)
+
+    def test_transient_busy_handle_and_layer_reads_are_retried(self):
+        class BusyRead(Exception):
+            hresult = -2147418111
+
+        class BusyLine:
+            ObjectName = "AcDbLine"
+
+            def __init__(self, handle):
+                self._handle, self._layer = handle, "0"
+                self.busy_handle_reads, self.busy_layer_reads = 1, 1
+
+            @property
+            def Handle(self):
+                if self.busy_handle_reads:
+                    self.busy_handle_reads -= 1
+                    raise BusyRead("handle read is busy")
+                return self._handle
+
+            @property
+            def Layer(self):
+                if self.busy_layer_reads:
+                    self.busy_layer_reads -= 1
+                    raise BusyRead("layer read is busy")
+                return self._layer
+
+            @Layer.setter
+            def Layer(self, value):
+                self._layer = value
+
+        counter = {"n": 0}
+
+        def add_line(start, end):
+            counter["n"] += 1
+            line = BusyLine(f"A{counter['n']}")
+            self.doc.ModelSpace.items.append(line)
+            self.doc.added.append(line)
+            return line
+
+        self.doc.ModelSpace.AddLine = add_line
+        g = axis_grid.build_axis_geometry(x_offsets=[0], y_offsets=[0, 5000])
+        with mock.patch("t20_arch_mcp.axis_grid.time.sleep"):
+            out = axis_grid._draw_axes_impl(g["segments"])
+        self.assertTrue(out["ok"], out)
+        self.assertEqual((out["created_count"], out["dote_lines_after"]), (3, 3))
+        self.assertTrue(all(a["layer"] == "DOTE" for a in out["axes"]))
+        self.assertEqual([a["handle"] for a in out["axes"]], ["A1", "A2", "A3"])
+
+    def test_dote_line_count_retries_when_item_read_is_busy(self):
+        class BusyRead(Exception):
+            hresult = -2147418111
+
+        original_item = self.doc.ModelSpace.Item
+        state = {"busy": 1}
+
+        def flaky_item(index):
+            if state["busy"]:
+                state["busy"] -= 1
+                raise BusyRead("item read is busy")
+            return original_item(index)
+
+        self.doc.ModelSpace.Item = flaky_item
+        g = axis_grid.build_axis_geometry(x_offsets=[0], y_offsets=[0, 5000])
+        with mock.patch("t20_arch_mcp.axis_grid.time.sleep"):
+            out = axis_grid._draw_axes_impl(g["segments"])
+        self.assertTrue(out["ok"], out)
+        self.assertEqual((out["dote_lines_before"], out["dote_lines_after"]), (0, 3))
+        self.assertEqual(state["busy"], 0)
 
     def test_one_failed_add_is_partial_and_not_verified(self):
         doc = FakeCadDoc(fail_on_add=2)

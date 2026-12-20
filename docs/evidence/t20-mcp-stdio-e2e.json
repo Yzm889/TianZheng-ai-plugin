@@ -1,0 +1,1018 @@
+{
+  "started": "2026-12-20 14:08:01",
+  "steps": {
+    "get_active_document": {
+      "ok": true,
+      "application": {
+        "Name": "天正软件",
+        "Version": "24.1s (LMS Tech)",
+        "Caption": "T20天正建筑软件 V10.0 For Autodesk AutoCAD 2022 - [mcp_e2e_axis_01.dwg]",
+        "Visible": true
+      },
+      "is_quiescent": true,
+      "document_count": 1,
+      "active_document": {
+        "Name": "mcp_e2e_axis_01.dwg",
+        "FullName": "C:\\Users\\Administrator\\Desktop\\TianZheng-ai-plugin-main\\.tmp-e2e\\mcp_e2e_axis_01.dwg",
+        "Path": "C:\\Users\\Administrator\\Desktop\\TianZheng-ai-plugin-main\\.tmp-e2e",
+        "Saved": false,
+        "ModelSpaceCount": 6,
+        "is_owned_by_server": true
+      }
+    },
+    "check_tianzheng_loaded": {
+      "ok": true,
+      "tianzheng_loaded": true,
+      "tch_kernal_loaded": true,
+      "core_modules": {
+        "tch_kernal.arx": true,
+        "tch_kerncmd.arx": true,
+        "tch_common.arx": true,
+        "tch_utility.arx": true,
+        "tch_initstart.arx": true
+      },
+      "tch_module_count": 31,
+      "tch_modules": [
+        "tch3_kernal.arx",
+        "tch_3dsolids.arx",
+        "tch_annotate.arx",
+        "tch_blklib.arx",
+        "tch_collision.arx",
+        "tch_common.arx",
+        "tch_elevation.arx",
+        "tch_initstart.arx",
+        "tch_interior.arx",
+        "tch_kernal.arx",
+        "tch_kerncmd.arx",
+        "tch_pipebase.arx",
+        "tch_pipewire.arx",
+        "tch_public.arx",
+        "tch_siteplan.arx",
+        "tch_structure.arx",
+        "tch_tgedit.arx",
+        "tch_tginterior.arx",
+        "tch_tgtool.arx",
+        "tch_toolcmd.arx",
+        "tch_uiframe.arx",
+        "tch_uipanelaxis.arx",
+        "tch_uipanelcolumn.arx",
+        "tch_uipanellayer.arx",
+        "tch_uipanelredline.arx",
+        "tch_uipanelsymbol.arx",
+        "tch_uipanelsymbolmanage.arx",
+        "tch_uipanelwall.arx",
+        "tch_uipanelwindowanddoor.arx",
+        "tch_uitoolbar.arx",
+        "tch_utility.arx"
+      ],
+      "total_arx_count": 66,
+      "note": "tch_kernal.arx is loaded, so TCH_* commands and custom objects are available."
+    },
+    "close_test_drawing": {
+      "ok": true,
+      "closed": "c:\\users\\administrator\\desktop\\tianzheng-ai-plugin-main\\.tmp-e2e\\mcp_e2e_axis_01.dwg",
+      "saved": false
+    },
+    "create_test_drawing": {
+      "ok": true,
+      "created": {
+        "Name": "mcp_e2e_axis_01.dwg",
+        "FullName": "C:\\Users\\Administrator\\Desktop\\TianZheng-ai-plugin-main\\.tmp-e2e\\mcp_e2e_axis_01.dwg",
+        "Path": "C:\\Users\\Administrator\\Desktop\\TianZheng-ai-plugin-main\\.tmp-e2e",
+        "Saved": true,
+        "ModelSpaceCount": 0,
+        "is_owned_by_server": true,
+        "saved_to": "C:\\Users\\Administrator\\Desktop\\TianZheng-ai-plugin-main\\.tmp-e2e\\mcp_e2e_axis_01.dwg"
+      },
+      "template_used": "C:\\Tangent\\TArchT20V10\\SYS24x64\\ACAD.DWT"
+    },
+    "create_custom_axis_grid": {
+      "ok": true,
+      "attempted_count": 6,
+      "created_count": 6,
+      "failed_count": 0,
+      "partial": false,
+      "axes": [
+        {
+          "index": 0,
+          "kind": "vertical",
+          "offset": 0.0,
+          "ok": true,
+          "handle": "351",
+          "layer": "DOTE",
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            0.0,
+            10000.0
+          ]
+        },
+        {
+          "index": 1,
+          "kind": "vertical",
+          "offset": 6000.0,
+          "ok": true,
+          "handle": "352",
+          "layer": "DOTE",
+          "start": [
+            6000.0,
+            0.0
+          ],
+          "end": [
+            6000.0,
+            10000.0
+          ]
+        },
+        {
+          "index": 2,
+          "kind": "vertical",
+          "offset": 12000.0,
+          "ok": true,
+          "handle": "353",
+          "layer": "DOTE",
+          "start": [
+            12000.0,
+            0.0
+          ],
+          "end": [
+            12000.0,
+            10000.0
+          ]
+        },
+        {
+          "index": 3,
+          "kind": "horizontal",
+          "offset": 0.0,
+          "ok": true,
+          "handle": "354",
+          "layer": "DOTE",
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            12000.0,
+            0.0
+          ]
+        },
+        {
+          "index": 4,
+          "kind": "horizontal",
+          "offset": 5000.0,
+          "ok": true,
+          "handle": "355",
+          "layer": "DOTE",
+          "start": [
+            0.0,
+            5000.0
+          ],
+          "end": [
+            12000.0,
+            5000.0
+          ]
+        },
+        {
+          "index": 5,
+          "kind": "horizontal",
+          "offset": 10000.0,
+          "ok": true,
+          "handle": "356",
+          "layer": "DOTE",
+          "start": [
+            0.0,
+            10000.0
+          ],
+          "end": [
+            12000.0,
+            10000.0
+          ]
+        }
+      ],
+      "errors": [],
+      "layer": "DOTE",
+      "layer_created": false,
+      "regen_ok": true,
+      "dote_lines_before": 0,
+      "dote_lines_after": 6,
+      "dote_lines_delta": 6,
+      "document": "mcp_e2e_axis_01.dwg",
+      "geometry": {
+        "bounds": [
+          0.0,
+          0.0,
+          12000.0,
+          10000.0
+        ],
+        "x_offsets": [
+          0.0,
+          6000.0,
+          12000.0
+        ],
+        "y_offsets": [
+          0.0,
+          5000.0,
+          10000.0
+        ],
+        "axis_count": 6
+      },
+      "annotations": [],
+      "annotation_requested": false
+    },
+    "gui_annotate_axis_grid": {
+      "ok": true,
+      "stage": "complete",
+      "partial": false,
+      "outcome": "already_complete",
+      "document": "mcp_e2e_axis_01.dwg",
+      "directions": {},
+      "resume_requested": true,
+      "resumed": false,
+      "resume": {
+        "mode": "already_complete",
+        "completed_directions": [
+          "vertical",
+          "horizontal"
+        ],
+        "missing_directions": [],
+        "annotation_state": {
+          "ok": true,
+          "vertical": 4,
+          "horizontal": 4,
+          "vertical_handles": [
+            "35B",
+            "35C",
+            "35D",
+            "35E"
+          ],
+          "horizontal_handles": [
+            "361",
+            "362",
+            "363",
+            "364"
+          ],
+          "unclassified": []
+        }
+      },
+      "saved": false,
+      "error": null,
+      "geometry_before": {
+        "ok": true,
+        "vertical_offsets": [
+          0.0,
+          6000.0,
+          12000.0
+        ],
+        "horizontal_offsets": [
+          0.0,
+          5000.0,
+          10000.0
+        ],
+        "vertical_count": 3,
+        "horizontal_count": 3,
+        "line_count": 6,
+        "rejected": [],
+        "document": "mcp_e2e_axis_01.dwg",
+        "existing_labels": 2,
+        "dimension_count": 8,
+        "dote_line_count": 6,
+        "native_labels": [
+          {
+            "handle": "35A",
+            "layer": "AXIS",
+            "bbox": [
+              [
+                -400.0000000000008,
+                -4800.0
+              ],
+              [
+                12400.000000000002,
+                14800.0
+              ]
+            ]
+          },
+          {
+            "handle": "360",
+            "layer": "AXIS",
+            "bbox": [
+              [
+                -4800.000000000002,
+                -400.0000000000011
+              ],
+              [
+                16800.0,
+                10400.0
+              ]
+            ]
+          }
+        ],
+        "native_axis_dimensions": [
+          {
+            "handle": "35B",
+            "layer": "AXIS",
+            "bbox": [
+              [
+                -2.0206672185931327e-13,
+                -3550.0
+              ],
+              [
+                12000.0,
+                -300.0
+              ]
+            ]
+          },
+          {
+            "handle": "35C",
+            "layer": "AXIS",
+            "bbox": [
+              [
+                -1.5308084989341916e-13,
+                -2750.0
+              ],
+              [
+                12000.0,
+                -300.0
+              ]
+            ]
+          },
+          {
+            "handle": "35D",
+            "layer": "AXIS",
+            "bbox": [
+              [
+                2.0206672185931327e-13,
+                10300.0
+              ],
+              [
+                12000.0,
+                13550.0
+              ]
+            ]
+          },
+          {
+            "handle": "35E",
+            "layer": "AXIS",
+            "bbox": [
+              [
+                1.5308084989341916e-13,
+                10300.0
+              ],
+              [
+                12000.0,
+                12750.0
+              ]
+            ]
+          },
+          {
+            "handle": "361",
+            "layer": "AXIS",
+            "bbox": [
+              [
+                -3550.000000000002,
+                -7.347880794884119e-13
+              ],
+              [
+                -300.0,
+                10000.0
+              ]
+            ]
+          },
+          {
+            "handle": "362",
+            "layer": "AXIS",
+            "bbox": [
+              [
+                -2750.000000000002,
+                -5.388445916248355e-13
+              ],
+              [
+                -300.0,
+                10000.0
+              ]
+            ]
+          },
+          {
+            "handle": "363",
+            "layer": "AXIS",
+            "bbox": [
+              [
+                12299.999999999998,
+                -6.123233995736766e-14
+              ],
+              [
+                15550.0,
+                10000.0
+              ]
+            ]
+          },
+          {
+            "handle": "364",
+            "layer": "AXIS",
+            "bbox": [
+              [
+                12299.999999999998,
+                -6.123233995736766e-14
+              ],
+              [
+                14750.0,
+                10000.0
+              ]
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "native_axis_label_sets": 2,
+        "dimensions_added": 0,
+        "native_axis_dimensions": 8,
+        "dote_lines": 6
+      },
+      "message": "竖向、横向原生轴网标注已完整（2 个轴号集、4+4 个 AXIS 尺寸）；未修改图纸，不需要保存。"
+    }
+  },
+  "server": "meta=None protocol_version='2025-11-25' capabilities=ServerCapabilities(experimental=None, logging=None, prompts=PromptsCapability(list_changed=False), resources=ResourcesCapability(subscribe=False, list_changed=False), tools=ToolsCapability(list_changed=False), completions=None, extensions=None, tasks=None) server_info=Implementation(name='t20_arch', title=None, version='', description=None, website_url=None, icons=None) instructions='Bridge to a running AutoCAD instance with T20-Arch (Tianzheng Architecture) loaded.\\n\\nPREFERRED ENTRY POINT for Chinese natural-language requests:\\n  * Call natural_language(text) first. It deterministically maps the sentence to\\n    a catalogued command, normalises coordinates/units, validates required\\n    parameters and returns structured Chinese errors instead of guessing.\\n  * Use preview_natural_language(text) to dry-run the mapping when unsure.\\n  * Use list_capabilities() to see all supported intents and example sentences.\\n  * Only fall back to the low-level run_tianzheng_command when a command is not\\n    in the catalogue, and pass verify_type explicitly whenever possible.\\n\\nKey facts for callers:\\n  * Tianzheng objects (TCH_WALL, TCH_OPENING, TCH_CORNER_WINDOW, ...) are ARX custom\\n    objects. They cannot be created through COM or entmake. You must issue a real\\n    Tianzheng command with run_tianzheng_command.\\n  * Command aliases come from SYS\\\\acad.pgp. Verified on this install:\\n        HZQT  -> TGWall          (draw wall)\\n        HZZW  -> TRectAxis       (draw rectangular axis grid)\\n        ZWBZ  -> TMultAxisDim    (axis annotation)\\n        TCGL  -> TLayerManager   (layer manager)\\n    The underlying English command names (TGWall, TRectAxis, ...) also work.\\n  * SendCommand returns nothing. Success is judged ONLY by the entity count\\n    increasing. run_tianzheng_command does that comparison for you.\\n  * Call create_test_drawing before issuing commands so you never modify the\\n    user\\'s open drawings.\\n\\nGUI tier (optional):\\n  * A handful of Tianzheng commands first ask \"select objects\" and cannot be\\n    finished over COM -- the pointer has to really click. Those tools are only\\n    registered when the host has desktop control and sets T20_HOST_GUI=1.\\n  * If they are missing, call capability_report: it tells the user, in Chinese,\\n    that driving this plugin from an AI tool with GUI/desktop control (for\\n    example the Doubao desktop app) is more comfortable and unlocks those\\n    commands. Never pretend the pointer work can be done without a GUI.\\n  * capability_report returns `user_hint_zh` -- a ready-to-say sentence. Reply\\n    with it (verbatim or lightly adapted) on the FIRST session, and again the\\n    first time a select-type command does not move. Do not nag every turn.\\n  * If the user asks \"then how do I actually do it?\", hand them `user_steps_zh`\\n    verbatim: do the COM-friendly part here, save the drawing, then hand the\\n    dwg to a GUI-capable AI tool (Doubao PC client) to finish the click work,\\n    and never let both operate the same drawing at the same time.\\n  * Before you stop on a drawing that still needs click-only commands, call\\n    handoff_to_gui_host(pending=[{\"kind\": ...}]) and pass the returned\\n    handoff_text to the user. It is read-only and works without T20_HOST_GUI.\\n    It fills in the target handles, a pick point that really hits each object,\\n    and the points each command will ask for, so the next host does not have to\\n    guess. For a plain-text workflow this is the correct way to finish a drawing.'",
+  "tool_count": 48,
+  "gui_tools_present": [
+    "gui_annotate_axis_grid",
+    "gui_prepare_view",
+    "gui_click_targets",
+    "gui_select_command"
+  ],
+  "has_gui_annotate": true,
+  "gui_first": {
+    "ok": true,
+    "stage": "complete",
+    "partial": false,
+    "outcome": "completed",
+    "document": "mcp_e2e_axis_01.dwg",
+    "directions": {
+      "vertical": {
+        "ok": true,
+        "count_unreliable": false,
+        "command": "TMultAxisDim",
+        "clicked": [
+          {
+            "source": "screen",
+            "screen": [
+              630,
+              727
+            ]
+          },
+          {
+            "source": "screen",
+            "screen": [
+              1366,
+              727
+            ]
+          }
+        ],
+        "label_clicks": [],
+        "before": {
+          "total": 6,
+          "typed": 0
+        },
+        "after": {
+          "total": 11,
+          "typed": 1
+        },
+        "total_delta": 5,
+        "typed_delta": 1,
+        "expect_delta": 1,
+        "verify_type": "TCH_AXIS_LABEL",
+        "tail_before": "正在重生成模型。AutoCAD 菜单实用工具 已加载。*取消*命令:命令:命令:命令: 正在重生成模型。命令:命令: _.ZOOM指定窗口的角点，输入比例因子 (nX 或 nXP)，或者[全部(A)/中心(C)/动态(D)/范围(E)/上一个(P)/比例(S)/窗口(W)/对象(O)] <实时>: _E命令:命令: _.ZOOM指定窗口的角点，输入比例因子 (nX 或 nXP)，或者[全部(A)/中心(C)/动态(D)/范围(E)/上一个(P)/比例(S)/窗口(W)/对象(O)] <实时>: 0.8x",
+        "tail_after": "正在重生成模型。AutoCAD 菜单实用工具 已加载。*取消*命令:命令:命令:命令: 正在重生成模型。命令:命令: _.ZOOM指定窗口的角点，输入比例因子 (nX 或 nXP)，或者[全部(A)/中心(C)/动态(D)/范围(E)/上一个(P)/比例(S)/窗口(W)/对象(O)] <实时>: _E命令:命令: _.ZOOM指定窗口的角点，输入比例因子 (nX 或 nXP)，或者[全部(A)/中心(C)/动态(D)/范围(E)/上一个(P)/比例(S)/窗口(W)/对象(O)] <实时>: 0.8x命令: TMultAxisDim命令: Grids命令: TMultAxisDim请选择起始轴线<退出>:请选择终止轴线<退出>:请选择不需要标注的轴线:请选择起始轴线<退出>:*取消*命令: *取消*",
+        "message": null
+      },
+      "horizontal": {
+        "ok": true,
+        "count_unreliable": false,
+        "command": "TMultAxisDim",
+        "clicked": [
+          {
+            "source": "screen",
+            "screen": [
+              1092,
+              418
+            ]
+          },
+          {
+            "source": "screen",
+            "screen": [
+              1092,
+              730
+            ]
+          }
+        ],
+        "label_clicks": [],
+        "before": {
+          "total": 11,
+          "typed": 1
+        },
+        "after": {
+          "total": 16,
+          "typed": 2
+        },
+        "total_delta": 5,
+        "typed_delta": 1,
+        "expect_delta": 1,
+        "verify_type": "TCH_AXIS_LABEL",
+        "tail_before": " TMultAxisDim命令: Grids命令: TMultAxisDim请选择起始轴线<退出>:请选择终止轴线<退出>:请选择不需要标注的轴线:请选择起始轴线<退出>:*取消*命令: *取消*命令:命令: _.ZOOM指定窗口的角点，输入比例因子 (nX 或 nXP)，或者[全部(A)/中心(C)/动态(D)/范围(E)/上一个(P)/比例(S)/窗口(W)/对象(O)] <实时>: _E命令:命令: _.ZOOM指定窗口的角点，输入比例因子 (nX 或 nXP)，或者[全部(A)/中心(C)/动态(D)/范围(E)/上一个(P)/比例(S)/窗口(W)/对象(O)] <实时>: 0.8x",
+        "tail_after": "TMultAxisDim命令: Grids命令: TMultAxisDim请选择起始轴线<退出>:请选择终止轴线<退出>:请选择不需要标注的轴线:请选择起始轴线<退出>:*取消*命令: *取消*命令:命令: _.ZOOM指定窗口的角点，输入比例因子 (nX 或 nXP)，或者[全部(A)/中心(C)/动态(D)/范围(E)/上一个(P)/比例(S)/窗口(W)/对象(O)] <实时>: _E命令:命令: _.ZOOM指定窗口的角点，输入比例因子 (nX 或 nXP)，或者[全部(A)/中心(C)/动态(D)/范围(E)/上一个(P)/比例(S)/窗口(W)/对象(O)] <实时>: 0.8x命令: TMultAxisDim命令: Grids命令: TMultAxisDim请选择起始轴线<退出>:请选择终止轴线<退出>:请选择不需要标注的轴线:请选择起始轴线<退出>:*取消*命令: *取消*",
+        "message": null
+      }
+    },
+    "resume_requested": false,
+    "resumed": false,
+    "resume": {
+      "mode": "fresh",
+      "completed_directions": [],
+      "missing_directions": [
+        "vertical",
+        "horizontal"
+      ],
+      "annotation_state": null
+    },
+    "saved": true,
+    "error": null,
+    "geometry_before": {
+      "ok": true,
+      "vertical_offsets": [
+        0.0,
+        6000.0,
+        12000.0
+      ],
+      "horizontal_offsets": [
+        0.0,
+        5000.0,
+        10000.0
+      ],
+      "vertical_count": 3,
+      "horizontal_count": 3,
+      "line_count": 6,
+      "rejected": [],
+      "document": "mcp_e2e_axis_01.dwg",
+      "existing_labels": 0,
+      "dimension_count": 0,
+      "dote_line_count": 6,
+      "native_labels": [],
+      "native_axis_dimensions": []
+    },
+    "missing_directions": [
+      "vertical",
+      "horizontal"
+    ],
+    "detected_vertical": {
+      "pixels": [
+        630,
+        998,
+        1366
+      ],
+      "fits": {
+        "vertical": {
+          "ok": true,
+          "px_per_unit": 0.06133333,
+          "max_residual_px": 0.0,
+          "tolerance_px": 22.08,
+          "error": null
+        },
+        "horizontal": {
+          "ok": true,
+          "px_per_unit": 0.0614,
+          "max_residual_px": 0.0,
+          "tolerance_px": 18.42,
+          "error": null
+        }
+      }
+    },
+    "detected_horizontal": {
+      "pixels": [
+        418,
+        574,
+        730
+      ],
+      "fits": {
+        "vertical": {
+          "ok": true,
+          "px_per_unit": 0.03133333,
+          "max_residual_px": 0.67,
+          "tolerance_px": 11.28,
+          "error": null
+        },
+        "horizontal": {
+          "ok": true,
+          "px_per_unit": 0.0312,
+          "max_residual_px": 0.0,
+          "tolerance_px": 9.36,
+          "error": null
+        }
+      }
+    },
+    "geometry_after": {
+      "ok": true,
+      "vertical_offsets": [
+        0.0,
+        6000.0,
+        12000.0
+      ],
+      "horizontal_offsets": [
+        0.0,
+        5000.0,
+        10000.0
+      ],
+      "vertical_count": 3,
+      "horizontal_count": 3,
+      "line_count": 6,
+      "rejected": [],
+      "document": "mcp_e2e_axis_01.dwg",
+      "existing_labels": 2,
+      "dimension_count": 8,
+      "dote_line_count": 6,
+      "native_labels": [
+        {
+          "handle": "35A",
+          "layer": "AXIS",
+          "bbox": [
+            [
+              -400.0000000000008,
+              -4800.0
+            ],
+            [
+              12400.000000000002,
+              14800.0
+            ]
+          ]
+        },
+        {
+          "handle": "360",
+          "layer": "AXIS",
+          "bbox": [
+            [
+              -4800.000000000002,
+              -400.0000000000011
+            ],
+            [
+              16800.0,
+              10400.0
+            ]
+          ]
+        }
+      ],
+      "native_axis_dimensions": [
+        {
+          "handle": "35B",
+          "layer": "AXIS",
+          "bbox": [
+            [
+              -2.0206672185931327e-13,
+              -3550.0
+            ],
+            [
+              12000.0,
+              -300.0
+            ]
+          ]
+        },
+        {
+          "handle": "35C",
+          "layer": "AXIS",
+          "bbox": [
+            [
+              -1.5308084989341916e-13,
+              -2750.0
+            ],
+            [
+              12000.0,
+              -300.0
+            ]
+          ]
+        },
+        {
+          "handle": "35D",
+          "layer": "AXIS",
+          "bbox": [
+            [
+              2.0206672185931327e-13,
+              10300.0
+            ],
+            [
+              12000.0,
+              13550.0
+            ]
+          ]
+        },
+        {
+          "handle": "35E",
+          "layer": "AXIS",
+          "bbox": [
+            [
+              1.5308084989341916e-13,
+              10300.0
+            ],
+            [
+              12000.0,
+              12750.0
+            ]
+          ]
+        },
+        {
+          "handle": "361",
+          "layer": "AXIS",
+          "bbox": [
+            [
+              -3550.000000000002,
+              -7.347880794884119e-13
+            ],
+            [
+              -300.0,
+              10000.0
+            ]
+          ]
+        },
+        {
+          "handle": "362",
+          "layer": "AXIS",
+          "bbox": [
+            [
+              -2750.000000000002,
+              -5.388445916248355e-13
+            ],
+            [
+              -300.0,
+              10000.0
+            ]
+          ]
+        },
+        {
+          "handle": "363",
+          "layer": "AXIS",
+          "bbox": [
+            [
+              12299.999999999998,
+              -6.123233995736766e-14
+            ],
+            [
+              15550.0,
+              10000.0
+            ]
+          ]
+        },
+        {
+          "handle": "364",
+          "layer": "AXIS",
+          "bbox": [
+            [
+              12299.999999999998,
+              -6.123233995736766e-14
+            ],
+            [
+              14750.0,
+              10000.0
+            ]
+          ]
+        }
+      ]
+    },
+    "annotation_state_after": {
+      "ok": true,
+      "vertical": 4,
+      "horizontal": 4,
+      "vertical_handles": [
+        "35B",
+        "35C",
+        "35D",
+        "35E"
+      ],
+      "horizontal_handles": [
+        "361",
+        "362",
+        "363",
+        "364"
+      ],
+      "unclassified": []
+    },
+    "verified": {
+      "native_axis_label_sets": 2,
+      "dimensions_added": 8,
+      "native_axis_dimensions": 8,
+      "dote_lines": 6
+    },
+    "message": "竖向、横向原生轴网标注均已生成并回读验证。",
+    "save_result": {
+      "ok": true,
+      "document": "mcp_e2e_axis_01.dwg",
+      "full_name": "C:\\Users\\Administrator\\Desktop\\TianZheng-ai-plugin-main\\.tmp-e2e\\mcp_e2e_axis_01.dwg",
+      "saved": true
+    }
+  },
+  "gui_resume": {
+    "ok": true,
+    "stage": "complete",
+    "partial": false,
+    "outcome": "already_complete",
+    "document": "mcp_e2e_axis_01.dwg",
+    "directions": {},
+    "resume_requested": true,
+    "resumed": false,
+    "resume": {
+      "mode": "already_complete",
+      "completed_directions": [
+        "vertical",
+        "horizontal"
+      ],
+      "missing_directions": [],
+      "annotation_state": {
+        "ok": true,
+        "vertical": 4,
+        "horizontal": 4,
+        "vertical_handles": [
+          "35B",
+          "35C",
+          "35D",
+          "35E"
+        ],
+        "horizontal_handles": [
+          "361",
+          "362",
+          "363",
+          "364"
+        ],
+        "unclassified": []
+      }
+    },
+    "saved": false,
+    "error": null,
+    "geometry_before": {
+      "ok": true,
+      "vertical_offsets": [
+        0.0,
+        6000.0,
+        12000.0
+      ],
+      "horizontal_offsets": [
+        0.0,
+        5000.0,
+        10000.0
+      ],
+      "vertical_count": 3,
+      "horizontal_count": 3,
+      "line_count": 6,
+      "rejected": [],
+      "document": "mcp_e2e_axis_01.dwg",
+      "existing_labels": 2,
+      "dimension_count": 8,
+      "dote_line_count": 6,
+      "native_labels": [
+        {
+          "handle": "35A",
+          "layer": "AXIS",
+          "bbox": [
+            [
+              -400.0000000000008,
+              -4800.0
+            ],
+            [
+              12400.000000000002,
+              14800.0
+            ]
+          ]
+        },
+        {
+          "handle": "360",
+          "layer": "AXIS",
+          "bbox": [
+            [
+              -4800.000000000002,
+              -400.0000000000011
+            ],
+            [
+              16800.0,
+              10400.0
+            ]
+          ]
+        }
+      ],
+      "native_axis_dimensions": [
+        {
+          "handle": "35B",
+          "layer": "AXIS",
+          "bbox": [
+            [
+              -2.0206672185931327e-13,
+              -3550.0
+            ],
+            [
+              12000.0,
+              -300.0
+            ]
+          ]
+        },
+        {
+          "handle": "35C",
+          "layer": "AXIS",
+          "bbox": [
+            [
+              -1.5308084989341916e-13,
+              -2750.0
+            ],
+            [
+              12000.0,
+              -300.0
+            ]
+          ]
+        },
+        {
+          "handle": "35D",
+          "layer": "AXIS",
+          "bbox": [
+            [
+              2.0206672185931327e-13,
+              10300.0
+            ],
+            [
+              12000.0,
+              13550.0
+            ]
+          ]
+        },
+        {
+          "handle": "35E",
+          "layer": "AXIS",
+          "bbox": [
+            [
+              1.5308084989341916e-13,
+              10300.0
+            ],
+            [
+              12000.0,
+              12750.0
+            ]
+          ]
+        },
+        {
+          "handle": "361",
+          "layer": "AXIS",
+          "bbox": [
+            [
+              -3550.000000000002,
+              -7.347880794884119e-13
+            ],
+            [
+              -300.0,
+              10000.0
+            ]
+          ]
+        },
+        {
+          "handle": "362",
+          "layer": "AXIS",
+          "bbox": [
+            [
+              -2750.000000000002,
+              -5.388445916248355e-13
+            ],
+            [
+              -300.0,
+              10000.0
+            ]
+          ]
+        },
+        {
+          "handle": "363",
+          "layer": "AXIS",
+          "bbox": [
+            [
+              12299.999999999998,
+              -6.123233995736766e-14
+            ],
+            [
+              15550.0,
+              10000.0
+            ]
+          ]
+        },
+        {
+          "handle": "364",
+          "layer": "AXIS",
+          "bbox": [
+            [
+              12299.999999999998,
+              -6.123233995736766e-14
+            ],
+            [
+              14750.0,
+              10000.0
+            ]
+          ]
+        }
+      ]
+    },
+    "verified": {
+      "native_axis_label_sets": 2,
+      "dimensions_added": 0,
+      "native_axis_dimensions": 8,
+      "dote_lines": 6
+    },
+    "message": "竖向、横向原生轴网标注已完整（2 个轴号集、4+4 个 AXIS 尺寸）；未修改图纸，不需要保存。"
+  }
+}

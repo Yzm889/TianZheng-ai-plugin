@@ -63,9 +63,7 @@ def prepare_gui_view(zoom_factor: float = 0.8, maximize: bool = True) -> dict[st
     if not math.isfinite(factor) or not (0.0 < factor <= 1.0):
         raise acad_conn.AcadError("zoom_factor 必须是 (0, 1] 内的有限数字")
 
-    app = acad_conn._attach_app()
-    hwnd = _hwnd_of(app)
-    pid = _pid_of(hwnd)
+    hwnd, pid = _window_target()
     maximized: bool | None = None
     maximize_error: str | None = None
     if maximize:
@@ -434,8 +432,7 @@ def probe_pick(handle: str, grid: int = 5, settle: float = 0.3) -> dict[str, Any
     if not gui_enabled():
         raise acad_conn.AcadError(
             f"宿主没有桌面控制能力（{GUI_ENV} 未开启）。这条命令需要真实鼠标点选。")
-    app = acad_conn._attach_app()
-    hwnd = _hwnd_of(app)
+    hwnd, _pid = _window_target()
     plan = acad_conn._com(_candidates_impl,
                           {"hwnd": hwnd, "handle": str(handle), "grid": int(grid)},
                           timeout=90)
@@ -487,15 +484,32 @@ def _pid_of(hwnd: int) -> int:
         return 0
 
 
+def _window_target_impl() -> dict[str, int]:
+    """Resolve the GUI target on the dedicated COM STA worker.
+
+    MCP tool callbacks run on anyio worker threads that have not called
+    ``CoInitialize``.  Calling ``GetActiveObject`` there fails with
+    ``尚未调用 CoInitialize`` even though the same server's COM tools work.
+    Keep every AutoCAD attachment, including the HWND lookup, on the one STA
+    thread used by the rest of the bridge.
+    """
+    app = acad_conn._attach_app()
+    hwnd = _hwnd_of(app)
+    return {"hwnd": hwnd, "pid": _pid_of(hwnd)}
+
+
+def _window_target() -> tuple[int, int]:
+    target = acad_conn._com(_window_target_impl, timeout=30)
+    return int(target["hwnd"]), int(target["pid"])
+
+
 def click_targets(handles: list[str], points: list[list[float]] | None = None,
                   settle: float = 0.35) -> dict[str, Any]:
     """只做点选并回读 PickfirstSelectionSet —— 用来验证"点得准不准"。"""
     if not gui_enabled():
         raise acad_conn.AcadError(
             f"宿主没有桌面控制能力（{GUI_ENV} 未开启）。这条命令需要真实鼠标点选。")
-    app = acad_conn._attach_app()
-    hwnd = _hwnd_of(app)
-    pid = _pid_of(hwnd)
+    hwnd, pid = _window_target()
     picks = [{"handle": h} for h in handles] + [{"world": p} for p in (points or [])]
     found = acad_conn._com(_lookup, handles) if handles else {}
 
@@ -596,9 +610,7 @@ def run_select_command(command: str, handles: list[str],
     if not command.strip():
         raise acad_conn.AcadError("command 不能为空")
 
-    app = acad_conn._attach_app()
-    hwnd = _hwnd_of(app)
-    pid = _pid_of(hwnd)
+    hwnd, pid = _window_target()
     picks = ([{"handle": h} for h in handles]
              + [{"world": p} for p in (points or [])]
              + [{"screen": p} for p in (screen_points or [])])

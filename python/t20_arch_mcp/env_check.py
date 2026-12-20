@@ -426,14 +426,31 @@ def folder_for_autocad(version_string: str | None) -> str | None:
     return None
 
 
-def template_for_autocad(version_string: str | None) -> str | None:
+def template_for_autocad(
+    version_string: str | None, running_product: str | None = None,
+) -> str | None:
     """Pick Tianzheng's own ACAD.DWT for the given AutoCAD version string.
 
     Prefers the folder matching the running AutoCAD; falls back to any template
-    that exists, so a version mismatch degrades to "works" instead of "fails".
+    that exists.  When several Tianzheng products share the same AutoCAD
+    version and SYS folder (e.g. T20-Arch and T30-Arch both use sys24x64 on
+    AutoCAD 2022), ``running_product`` (the running caption or product name)
+    picks the matching product root first instead of whichever root was
+    discovered first.
     """
     wanted = folder_for_autocad(version_string)
-    for root in find_tianzheng_roots():
+    roots = find_tianzheng_roots()
+    hint = str(running_product or "").strip().lower()
+    if hint:
+        preferred: list[str] = []
+        remaining: list[str] = []
+        for root in roots:
+            info = read_product_info(root)
+            product = str(info.get("product") or "")
+            family = product.split("天正", 1)[0].strip().lower()
+            (preferred if family and family in hint else remaining).append(root)
+        roots = preferred + remaining
+    for root in roots:
         candidates = []
         if wanted:
             candidates.append(os.path.join(root, wanted, "ACAD.DWT"))

@@ -1,0 +1,26 @@
+{
+  "file": "C:\\Users\\Administrator\\Desktop\\TianZheng-ai-plugin-main\\.tmp-e2e\\mcp_e2e_axis_01.dwg",
+  "size": 29897,
+  "Name": "mcp_e2e_axis_01.dwg",
+  "FullName": "C:\\Users\\Administrator\\Desktop\\TianZheng-ai-plugin-main\\.tmp-e2e\\mcp_e2e_axis_01.dwg",
+  "ReadOnly": false,
+  "ModelSpaceCount": 16,
+  "ObjectNames": {
+    "AcDbLine": 6,
+    "TDbAxisLabelSet": 2,
+    "TDbDimension2": 8
+  },
+  "LayerCounts": {
+    "DOTE": 6,
+    "AXIS": 10
+  },
+  "active_before": null,
+  "active_after": null,
+  "after_count": null,
+  "expected": {
+    "AcDbLine": 6,
+    "TDbAxisLabelSet": 2,
+    "TDbDimension2": 8
+  },
+  "ok": true
+}

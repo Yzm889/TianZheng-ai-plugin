@@ -401,6 +401,25 @@ def get_active_document_info() -> dict[str, Any]:
     return _com(_describe_active, timeout=120)
 
 
+def get_application_info() -> dict[str, Any]:
+    """Read AutoCAD/Tianzheng application properties even when no document is open."""
+    return _com(_describe_application, timeout=30)
+
+
+def _application_info(app: Any) -> dict[str, Any]:
+    info: dict[str, Any] = {}
+    for attr in ("Name", "Version", "Caption", "Visible"):
+        try:
+            info[attr] = call_with_retry(lambda a=attr: getattr(app, a), label=f"app.{attr}")
+        except Exception:
+            info[attr] = None
+    return info
+
+
+def _describe_application() -> dict[str, Any]:
+    return _application_info(_attach_app())
+
+
 def active_document_name() -> str | None:
     """Active drawing's Name, read on the COM worker thread.
 
@@ -423,13 +442,7 @@ def _active_name_impl() -> str | None:
 def _describe_active() -> dict[str, Any]:
     app = _attach_app()
     result: dict[str, Any] = {}
-    app_info: dict[str, Any] = {}
-    for attr in ("Name", "Version", "Caption", "Visible"):
-        try:
-            app_info[attr] = call_with_retry(lambda a=attr: getattr(app, a), label=f"app.{attr}")
-        except Exception:
-            app_info[attr] = None
-    result["application"] = app_info
+    result["application"] = _application_info(app)
 
     try:
         result["is_quiescent"] = call_with_retry(

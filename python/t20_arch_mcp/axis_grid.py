@@ -124,7 +124,13 @@ def _dote_line_count(doc: Any) -> int:
             object_name = normalize_type(str(getattr(ent, "ObjectName", "")))
             if object_name == "LINE" and str(getattr(ent, "Layer", "")).upper() == "DOTE":
                 count += 1
-        except Exception:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001
+            # Let the surrounding call_with_retry redo the whole count when
+            # AutoCAD rejects an individual Item/Layer read.  Silently
+            # skipping a busy entity would undercount healthy DOTE lines.
+            from .acad_conn import is_busy_error
+            if is_busy_error(exc):
+                raise
             continue
     return count
 
@@ -142,19 +148,38 @@ def _draw_axes_impl(segments: list[dict[str, Any]]) -> dict[str, Any]:
     # before adding any entity.  Only RPC "call rejected/retry later" errors
     # are retried here; genuine property or programming errors still surface.
     call_with_retry(
-        lambda: int(doc.ModelSpace.Count), attempts=20, delay=0.25,
+        lambda: int(doc.ModelSpace.Count), attempts=30, delay=0.5,
         label="读取新图模型空间（创建轴网前）",
     )
-    before = _dote_line_count(doc)
-    layer_created = False
-    try:
-        doc.Layers.Item("DOTE")
-    except Exception:  # noqa: BLE001
+    before = call_with_retry(
+        lambda: _dote_line_count(doc), attempts=30, delay=0.5,
+        label="统计创建前的 DOTE/LINE",
+    )
+
+    def _ensure_dote_layer() -> bool:
         try:
-            doc.Layers.Add("DOTE")
-            layer_created = True
+            doc.Layers.Item("DOTE")
+            return False
         except Exception as exc:  # noqa: BLE001
-            raise AcadError(f"创建 DOTE 图层失败：{type(exc).__name__}: {exc}") from exc
+            if is_busy_error(exc):
+                raise
+            try:
+                doc.Layers.Add("DOTE")
+                return True
+            except Exception as add_exc:  # noqa: BLE001
+                if is_busy_error(add_exc):
+                    raise
+                raise AcadError(
+                    f"创建 DOTE 图层失败：{type(add_exc).__name__}: {add_exc}"
+                ) from add_exc
+
+    # A just-created drawing may still reject the layer-table lookup or Add
+    # briefly after ModelSpace starts answering.  Treat only RPC busy errors as
+    # retryable, including when Layers.Item is busy (otherwise it is mistaken
+    # for a missing layer and a second rejected call aborts the whole grid).
+    layer_created = call_with_retry(
+        _ensure_dote_layer, attempts=30, delay=0.5, label="确保 DOTE 图层（创建轴网前）",
+    )
 
     axes: list[dict[str, Any]] = []
     errors: list[str] = []
@@ -164,10 +189,22 @@ def _draw_axes_impl(segments: list[dict[str, Any]]) -> dict[str, Any]:
         try:
             sx, sy = float(seg["start"][0]), float(seg["start"][1])
             ex, ey = float(seg["end"][0]), float(seg["end"][1])
-            line = doc.ModelSpace.AddLine(_vpt(sx, sy), _vpt(ex, ey))
-            handle = str(getattr(line, "Handle", ""))
-            line.Layer = "DOTE"
-            actual_layer = str(getattr(line, "Layer", ""))
+            line = call_with_retry(
+                lambda: doc.ModelSpace.AddLine(_vpt(sx, sy), _vpt(ex, ey)),
+                attempts=30, delay=0.5, label=f"创建第 {idx + 1} 根轴线的 LINE",
+            )
+            handle = str(call_with_retry(
+                lambda: line.Handle, attempts=30, delay=0.5,
+                label=f"回读第 {idx + 1} 根轴线的 Handle",
+            ))
+            call_with_retry(
+                lambda: setattr(line, "Layer", "DOTE"),
+                attempts=30, delay=0.5, label=f"把第 {idx + 1} 根轴线设到 DOTE 图层",
+            )
+            actual_layer = str(call_with_retry(
+                lambda: line.Layer, attempts=30, delay=0.5,
+                label=f"回读第 {idx + 1} 根轴线的图层",
+            ))
             if actual_layer.upper() != "DOTE":
                 raise AcadError(f"实体所在图层回读为 {actual_layer!r}，不是 DOTE。")
             axes.append({"index": idx, "kind": seg["kind"], "offset": seg["offset"], "ok": True,
@@ -178,8 +215,15 @@ def _draw_axes_impl(segments: list[dict[str, Any]]) -> dict[str, Any]:
             if line is not None:
                 try:
                     # 只清理本次刚 AddLine 出来、却未通过图层校验的实体。
-                    if str(getattr(line, "Layer", "")).upper() != "DOTE":
-                        line.Delete()
+                    failed_layer = str(call_with_retry(
+                        lambda: line.Layer, attempts=10, delay=0.25,
+                        label=f"清理前回读第 {idx + 1} 根轴线的图层",
+                    ))
+                    if failed_layer.upper() != "DOTE":
+                        call_with_retry(
+                            line.Delete, attempts=10, delay=0.25,
+                            label=f"清理第 {idx + 1} 根未完成轴线的 LINE",
+                        )
                         cleaned = True
                 except Exception:  # noqa: BLE001
                     pass
@@ -191,11 +235,16 @@ def _draw_axes_impl(segments: list[dict[str, Any]]) -> dict[str, Any]:
             errors.append(f"axis {idx}: {entry['error']}")
     regen_ok = True
     try:
-        doc.Regen(1)
+        call_with_retry(
+            lambda: doc.Regen(1), attempts=30, delay=0.5, label="重生成并刷新新轴网",
+        )
     except Exception:  # noqa: BLE001
         regen_ok = False
     try:
-        after = _dote_line_count(doc)
+        after = call_with_retry(
+            lambda: _dote_line_count(doc), attempts=30, delay=0.5,
+            label="统计写入后的 DOTE/LINE",
+        )
     except Exception as exc:  # noqa: BLE001
         after = None
         errors.append(f"写入后统计 DOTE/LINE 失败：{type(exc).__name__}: {exc}")

@@ -167,7 +167,27 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   `docs/evidence/t20-okuse-resume-complete.png`. Latest full offline regression:
   **259 tests passed (19.695 s)** with `unittest discover`; focused
   `test_gui_axis.py` has 23 tests. Scope remains narrow: no arbitrary
-  styles/scales/large drawings, box selection, rollback, or MCP-protocol E2E.
+  styles/scales/large drawings, box selection, or rollback; that phase had not
+  yet run MCP-protocol E2E (the final stdio run follows).
+- **Final 2026-12-20: real MCP stdio end-to-end for the native axis-grid flow.**
+  Started this repository's own `python -m t20_arch_mcp.server` with the MCP
+  SDK over stdio (`T20_HOST_GUI=1`); `initialize` succeeded and `list_tools`
+  returned **48** tools including the four GUI tools. From no active document,
+  `create_test_drawing` auto-selected `C:\Tangent\TArchT20V10\SYS24x64\ACAD.DWT`;
+  `create_custom_axis_grid` created 6/6 DOTE lines; the first
+  `gui_annotate_axis_grid(save=True)` returned `completed,partial=false,saved=true`
+  with vertical/horizontal `typed 0→1→2`, `total 6→11→16`, and final readback
+  `AcDbLine 6 / TDbAxisLabelSet 2 / TDbDimension2 8` on `DOTE`/`AXIS`;
+  `resume=True` then returned `already_complete,saved=false` without input.
+  After closing, an independent COM reopen read the saved DWG and confirmed
+  16 entities, `{AcDbLine:6,TDbAxisLabelSet:2,TDbDimension2:8}` and layers
+  `{DOTE:6,AXIS:10}`. Evidence: `docs/evidence/t20-mcp-stdio-e2e.png`,
+  `docs/evidence/t20-mcp-stdio-e2e.json`,
+  `docs/evidence/t20-mcp-stdio-reopen-readback.json`, and
+  `docs/evidence/t20-mcp-stdio-e2e.dwg`. Latest offline full regression:
+  **268 tests passed (19.591 s)** with `unittest discover`; focused related
+  modules **104 tests passed (15.118 s)**. This is the axis-grid MCP flow, not
+  a DSH front-end UI E2E and not a combined wall/opening/parking run.
 - `python/tests/test_t30_feedback.py`: offline fake-COM tests for these paths,
   including bounded opt-in recovery for swallowed `PostCommand`, partial
   fallback failure, native-success/no-fallback, and transient document-name
@@ -198,6 +218,26 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
+- **MCP worker-thread COM and persistent-drawing creation on live T20.**
+  `gui_select` previously called `_attach_app()` directly in MCP worker
+  threads, failing with `(-2147221008, '尚未调用 CoInitialize。')`; added
+  `_window_target_impl`/`_window_target` to obtain the AutoCAD HWND/PID on the
+  dedicated STA `_com` worker for prepare/click/select/probe. When AutoCAD had
+  no active document, `server.create_test_drawing` lost the product hint and
+  picked T30's template; added `acad_conn.get_application_info()` (Name,
+  Version, Caption, Visible via app) and `template_for_autocad(version,
+  running_product)` family matching. `axis_grid` had transient
+  `RPC_E_CALL_REJECTED (-2147418111)` during fresh-document layer lookup/add,
+  AddLine, Handle and Layer readback, layer set, Regen, and count reads (one
+  line could remain on layer 0); wrapped these individual COM accesses in
+  bounded retries (mostly 30×0.5 s), kept cleanup bounded, and made
+  `_dote_line_count` re-raise busy instead of returning a low count.
+  Regression additions in `test_gui_select.py`, `test_t30_feedback.py`, and
+  new `test_template_selection.py` cover the STA window-target path, transient
+  layer/Handle/AddLine/count operations, and T20/T30 template choice.
+- **Regression environment:** the 268-test full run used ok-use's Python with
+  `T20_HOST_GUI=0`; focused template/axis/gui/t30 suites were 104 tests at
+  `T20_HOST_GUI=1`.
 - `axis_grid._draw_plain_axis_annotations_impl` read the plain-annotation
   counts immediately after `Regen`; on real T30 the first direction had
   already created all 11 entities but that read was transiently rejected

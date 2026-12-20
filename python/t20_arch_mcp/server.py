@@ -150,11 +150,17 @@ def create_test_drawing(template_path: str | None = None, save_path: str | None 
     try:
         auto_template = None
         if not template_path:
+            running_product = None
             try:
-                version = acad_conn.get_active_document_info()["application"].get("Version")
+                # Do not require an active drawing here: after closing the last
+                # scratch drawing AutoCAD is on the Start tab, but the same
+                # Tianzheng instance and its Caption/Version are still readable.
+                application = acad_conn.get_application_info()
+                version = application.get("Version")
+                running_product = application.get("Caption") or application.get("Name")
             except Exception:
                 version = None
-            auto_template = env_check.template_for_autocad(version)
+            auto_template = env_check.template_for_autocad(version, running_product)
         info = acad_conn.create_test_drawing(template_path or auto_template, save_path)
         return _dump(
             {
@@ -180,12 +186,15 @@ def create_test_drawing(template_path: str | None = None, save_path: str | None 
 def diagnose_environment(tianzheng_root: str | None = None) -> str:
     try:
         report = env_check.diagnose(tianzheng_root)
+        running_product = None
         try:
-            version = acad_conn.get_active_document_info()["application"].get("Version")
+            application = acad_conn.get_application_info()
+            version = application.get("Version")
+            running_product = application.get("Caption") or application.get("Name")
         except Exception:
             version = None
         report["autocad_com_version"] = version
-        report["auto_template"] = env_check.template_for_autocad(version)
+        report["auto_template"] = env_check.template_for_autocad(version, running_product)
         return _dump({"ok": True, **report})
     except Exception as exc:  # noqa: BLE001
         return _dump({"ok": False, "error": str(exc)})

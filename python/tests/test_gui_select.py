@@ -98,9 +98,7 @@ class TestPreparedView(unittest.TestCase):
 
     def test_prepare_reports_foreground_and_document(self):
         with mock.patch.dict(os.environ, {"T20_HOST_GUI": "1"}), \
-             mock.patch.object(gui_select.acad_conn, "_attach_app", return_value=object()), \
-             mock.patch.object(gui_select, "_hwnd_of", return_value=123), \
-             mock.patch.object(gui_select, "_pid_of", return_value=456), \
+             mock.patch.object(gui_select, "_window_target", return_value=(123, 456)), \
              mock.patch.object(gui_select.acad_conn, "_com",
                                return_value={"document": "demo.dwg", "zoom_extents": True,
                                              "zoom_factor": 0.8}), \
@@ -114,9 +112,7 @@ class TestPreparedView(unittest.TestCase):
 
     def test_prepare_does_not_claim_visible_when_focus_refused(self):
         with mock.patch.dict(os.environ, {"T20_HOST_GUI": "1"}), \
-             mock.patch.object(gui_select.acad_conn, "_attach_app", return_value=object()), \
-             mock.patch.object(gui_select, "_hwnd_of", return_value=123), \
-             mock.patch.object(gui_select, "_pid_of", return_value=456), \
+             mock.patch.object(gui_select, "_window_target", return_value=(123, 456)), \
              mock.patch.object(gui_select.acad_conn, "_com",
                                return_value={"document": "demo.dwg", "zoom_extents": True,
                                              "zoom_factor": 0.8}), \
@@ -126,6 +122,30 @@ class TestPreparedView(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertFalse(result["foreground"])
         self.assertIn("前台", result["error"])
+
+    def test_window_target_attaches_via_com_worker(self):
+        # Regression for the MCP stdio path: an anyio worker thread has no COM
+        # apartment, so even getting AutoCAD.HWND must be routed through _com.
+        with mock.patch.object(gui_select.acad_conn, "_attach_app", return_value=object()) as attach, \
+             mock.patch.object(gui_select, "_hwnd_of", return_value=123), \
+             mock.patch.object(gui_select, "_pid_of", return_value=456), \
+             mock.patch.object(gui_select.acad_conn, "_com",
+                               side_effect=lambda fn, *a, **kw: fn(*a)) as com:
+            self.assertEqual(gui_select._window_target(), (123, 456))
+        com.assert_called_once()
+        attach.assert_called_once()
+        self.assertEqual(com.call_args.args[0], gui_select._window_target_impl)
+
+    def test_probe_pick_uses_com_worker_window_target(self):
+        with mock.patch.dict(os.environ, {"T20_HOST_GUI": "1"}), \
+             mock.patch.object(gui_select, "_window_target", return_value=(123, 456)) as target, \
+             mock.patch.object(gui_select.acad_conn, "_attach_app") as attach, \
+             mock.patch.object(gui_select.acad_conn, "_com",
+                               return_value={"ok": False, "error": "stop"}):
+            out = gui_select.probe_pick("E7")
+        self.assertFalse(out["ok"])
+        target.assert_called_once()
+        attach.assert_not_called()
 
 
 class TestExplicitPixelsAndNativeType(unittest.TestCase):
